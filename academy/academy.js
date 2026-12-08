@@ -1,28 +1,28 @@
 /* =====================================================================
-   Nur Academy — onlayn Islomiy akademiya boshqaruv tizimi
-   Rollar: admin, koordinator, ustoz, o'quvchi
-   Ma'lumotlar brauzerning localStorage xotirasida saqlanadi (demo).
+   Work Here For After Academy — online academy management system
+   Roles: admin, coordinator, teacher, student
+   Data is stored in the browser's localStorage (demo).
    ===================================================================== */
 (() => {
   'use strict';
 
-  const STORE_KEY = 'nur_academy_db_v2';
-  const SESSION_KEY = 'nur_academy_user';
+  const STORE_KEY = 'wfa_academy_db_v1';
+  const SESSION_KEY = 'wfa_academy_user';
   const DEFAULT_CAPACITY = 60;
   const MAX_CAPACITY = 100;
 
   const COURSES = [
-    { id: 'arab', name: 'Arab tili', color: 'var(--c-arab)', hex: '#257de0' },
-    { id: 'quran', name: "Islomiy qissalar va Qur'on", color: 'var(--c-quran)', hex: '#f47230' },
-    { id: 'tajweed', name: 'Tajvid', color: 'var(--c-tajweed)', hex: '#00b894' },
+    { id: 'arab', name: 'Arabic Language', color: 'var(--c-arab)', hex: '#257de0' },
+    { id: 'quran', name: "Islamic Stories & Quran", color: 'var(--c-quran)', hex: '#f47230' },
+    { id: 'tajweed', name: 'Tajweed', color: 'var(--c-tajweed)', hex: '#00b894' },
   ];
-  const ROLE_LABEL = { admin: 'Administrator', coordinator: 'Koordinator', teacher: 'Ustoz', student: "O'quvchi" };
-  const DAY_SHORT = ['Ya', 'Du', 'Se', 'Chor', 'Pa', 'Ju', 'Sha'];
-  const ASSESS_TYPES = ['Test', 'Uy vazifasi', "Qiroat (og'zaki)", 'Yodlash', 'Imtihon'];
+  const ROLE_LABEL = { admin: 'Administrator', coordinator: 'Coordinator', teacher: 'Teacher', student: 'Student' };
+  const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const ASSESS_TYPES = ['Quiz', 'Homework', 'Recitation (oral)', 'Memorization', 'Exam'];
   const TOPICS = {
-    arab: ['Alifbo va harflar', 'Harakatlar', 'Tanvin va sukun', "So'z yasalishi", 'Ism va fe\'l', 'Olmoshlar', 'Sonlar', 'Kundalik iboralar', "Fe'l zamonlari", 'Matn o\'qish', 'Suhbat amaliyoti', 'Grammatika takrori'],
-    quran: ['Odam alayhissalom qissasi', 'Nuh alayhissalom va kema', 'Ibrohim alayhissalom', 'Yusuf alayhissalom qissasi', 'Muso alayhissalom', 'Ashobul kahf', 'Fotiha surasi tafsiri', 'Ixlos surasi', 'Yunus alayhissalom', 'Sulaymon alayhissalom', 'Luqmon nasihatlari', 'Takror va savol-javob'],
-    tajweed: ['Maxrajlar', 'Sifatlar', 'Nun sokin va tanvin', 'Izhor', 'Idg\'om', 'Iqlob', 'Ixfo', 'Mim sokin', 'Madd turlari', 'Qalqala', 'Ro harfi hukmlari', 'Vaqf va ibtido'],
+    arab: ['Alphabet and letters', 'Short vowels (harakat)', 'Tanween and sukoon', 'Word formation', 'Nouns and verbs', 'Pronouns', 'Numbers', 'Everyday phrases', 'Verb tenses', 'Reading practice', 'Conversation practice', 'Grammar review'],
+    quran: ['The story of Prophet Adam', 'Prophet Nuh and the Ark', 'Prophet Ibrahim', 'The story of Prophet Yusuf', 'Prophet Musa', 'People of the Cave', 'Tafsir of Surah Al-Fatiha', 'Surah Al-Ikhlas', 'Prophet Yunus', 'Prophet Sulayman', 'The advice of Luqman', 'Review and Q&A'],
+    tajweed: ['Makharij (articulation points)', 'Sifaat (characteristics)', 'Noon sakinah and tanween', 'Izhar', 'Idgham', 'Iqlab', 'Ikhfa', 'Meem sakinah', 'Types of Madd', 'Qalqalah', 'Rules of the letter Ra', 'Waqf and Ibtida'],
   };
 
   // ------------------------------------------------------------------
@@ -37,14 +37,14 @@
   const courseOf = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
   const localISO = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const todayISO = () => localISO(new Date());
-  const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
-  const DAY_LONG = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const pad = (n) => String(n).padStart(2, '0');
   const fmtDate = (iso) => {
     const d = new Date(iso + 'T00:00:00');
-    return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear();
+    return MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
   };
-  const fmtDay = (d, long) => (long ? DAY_LONG[d.getDay()] : DAY_SHORT[d.getDay()]) + ', ' + d.getDate() + '-' + MONTHS[d.getMonth()];
+  const fmtDay = (d, long) => (long ? DAY_LONG[d.getDay()] : DAY_SHORT[d.getDay()]) + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate();
   const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? u : '#');
   const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
@@ -57,7 +57,7 @@
   }
 
   // ------------------------------------------------------------------
-  // Demo ma'lumotlar
+  // Demo data
   // ------------------------------------------------------------------
   const FIRST_M = ['Abdulloh', 'Muhammad', 'Ahmad', 'Umar', 'Ali', 'Yusuf', 'Ibrohim', 'Bilol', 'Hamza', 'Sardor', 'Jasur', 'Bekzod', 'Doniyor', 'Asadbek', 'Ismoil', 'Zayd', 'Anas', 'Usmon', 'Shohruh', 'Otabek', 'Sanjar', 'Abdurahmon', 'Mirzo', 'Islom', 'Azizbek'];
   const FIRST_F = ['Oisha', 'Fotima', 'Maryam', 'Xadicha', 'Zaynab', 'Sumayya', 'Asma', 'Madina', 'Dilnoza', 'Malika', 'Mohinur', 'Sevara', 'Nilufar', 'Shahzoda', 'Ruxsora', 'Gulnoza', 'Mubina', 'Hafsa', 'Ruqiya', 'Dildora', 'Robiya', 'Muslima', 'Sabina', 'Kamola', 'Zilola'];
@@ -66,22 +66,22 @@
   function seedDB() {
     const r = rng(20261208);
     const pick = (a) => a[Math.floor(r() * a.length)];
-    const users = [{ id: 'u_admin', role: 'admin', name: 'Bosh administrator', login: 'admin', pass: 'admin123' }];
+    const users = [{ id: 'u_admin', role: 'admin', name: 'Head Administrator', login: 'admin', pass: 'admin123' }];
 
     const coordNames = ['Shahnoza Karimova', 'Akmal Yusupov', 'Nodira Saidova'];
-    coordNames.forEach((n, i) => users.push({ id: 'u_coord' + (i + 1), role: 'coordinator', name: n, login: 'koordinator' + (i + 1), pass: 'koord123' }));
-    const teacherNames = ['Ustoz Abdulaziz Mansur', 'Ustoza Maryam Hasanova', 'Ustoz Ahmadjon Qori', 'Ustoza Zaynab Olimova', 'Ustoz Ibrohim Rashidov'];
-    teacherNames.forEach((n, i) => users.push({ id: 'u_teach' + (i + 1), role: 'teacher', name: n, login: 'ustoz' + (i + 1), pass: 'ustoz123' }));
+    coordNames.forEach((n, i) => users.push({ id: 'u_coord' + (i + 1), role: 'coordinator', name: n, login: 'coordinator' + (i + 1), pass: 'coord123' }));
+    const teacherNames = ['Abdulaziz Mansur', 'Maryam Hasanova', 'Ahmadjon Qori', 'Zaynab Olimova', 'Ibrohim Rashidov'];
+    teacherNames.forEach((n, i) => users.push({ id: 'u_teach' + (i + 1), role: 'teacher', name: n, login: 'teacher' + (i + 1), pass: 'teacher123' }));
 
     const classDefs = [
-      ['Arab tili — A1 (1-guruh)', 'arab', 'u_teach1', 'u_coord1', [1, 3, 5], '19:00'],
-      ['Arab tili — A1 (2-guruh)', 'arab', 'u_teach1', 'u_coord1', [2, 4, 6], '20:30'],
-      ['Arab tili — A2', 'arab', 'u_teach4', 'u_coord1', [1, 3, 5], '21:00'],
-      ["Qissalar va Qur'on — 1-guruh", 'quran', 'u_teach2', 'u_coord2', [1, 4], '18:30'],
-      ["Qissalar va Qur'on — 2-guruh", 'quran', 'u_teach2', 'u_coord2', [2, 5], '19:30'],
-      ["Qissalar va Qur'on — Bolalar", 'quran', 'u_teach4', 'u_coord2', [6, 0], '10:00'],
-      ["Tajvid — Boshlang'ich", 'tajweed', 'u_teach3', 'u_coord3', [1, 3, 5], '05:30'],
-      ["Tajvid — Ilg'or", 'tajweed', 'u_teach5', 'u_coord3', [2, 4, 6], '20:00'],
+      ['Arabic — A1 (Group 1)', 'arab', 'u_teach1', 'u_coord1', [1, 3, 5], '19:00'],
+      ['Arabic — A1 (Group 2)', 'arab', 'u_teach1', 'u_coord1', [2, 4, 6], '20:30'],
+      ['Arabic — A2', 'arab', 'u_teach4', 'u_coord1', [1, 3, 5], '21:00'],
+      ['Stories & Quran — Group 1', 'quran', 'u_teach2', 'u_coord2', [1, 4], '18:30'],
+      ['Stories & Quran — Group 2', 'quran', 'u_teach2', 'u_coord2', [2, 5], '19:30'],
+      ['Stories & Quran — Kids', 'quran', 'u_teach4', 'u_coord2', [6, 0], '10:00'],
+      ['Tajweed — Beginner', 'tajweed', 'u_teach3', 'u_coord3', [1, 3, 5], '05:30'],
+      ['Tajweed — Advanced', 'tajweed', 'u_teach5', 'u_coord3', [2, 4, 6], '20:00'],
     ];
 
     const classrooms = [];
@@ -97,18 +97,18 @@
         link: 'https://meet.google.com/nur-' + courseId + '-' + (ci + 1),
         studentIds: [],
       };
-      const n = 50 + Math.floor(r() * 11); // har guruhda 50–60 o'quvchi
+      const n = 50 + Math.floor(r() * 11); // 50–60 students per group
       const profiles = {};
       for (let k = 0; k < n; k++) {
         studentNo++;
         const female = r() < 0.5;
         const name = (female ? pick(FIRST_F) : pick(FIRST_M)) + ' ' + pick(LAST) + (female ? 'a' : '');
         const sid = 'u_s' + studentNo;
-        users.push({ id: sid, role: 'student', name, login: 't' + String(studentNo).padStart(3, '0'), pass: '1234' });
+        users.push({ id: sid, role: 'student', name, login: 's' + String(studentNo).padStart(3, '0'), pass: '1234' });
         cls.studentIds.push(sid);
         profiles[sid] = { ability: 0.5 + r() * 0.48, att: r() < 0.08 ? 0.4 + r() * 0.3 : 0.84 + r() * 0.16 };
       }
-      // 12 ta o'tgan dars
+      // 12 past lessons
       const topics = TOPICS[courseId];
       for (let s = 0; s < 12; s++) {
         const d = new Date(today);
@@ -120,7 +120,7 @@
         });
         sessions.push({ id: 'ses_' + cls.id + '_' + s, classId: cls.id, date: localISO(d), topic: topics[s % topics.length], attendance });
       }
-      // 6 ta baholash
+      // 6 assessments
       for (let a = 0; a < 6; a++) {
         const d = new Date(today);
         d.setDate(d.getDate() - (6 - a) * 6);
@@ -132,7 +132,7 @@
           const v = Math.round(p.ability * 100 + (r() - 0.5) * 24 + (p.att < 0.6 ? -10 : 0));
           scores[sid] = Math.max(0, Math.min(100, v));
         });
-        assessments.push({ id: 'as_' + cls.id + '_' + a, classId: cls.id, title: (a + 1) + '-' + type.toLowerCase(), type, max: 100, date: localISO(d), scores });
+        assessments.push({ id: 'as_' + cls.id + '_' + a, classId: cls.id, title: type + ' ' + (a + 1), type, max: 100, date: localISO(d), scores });
       }
       classrooms.push(cls);
     });
@@ -145,7 +145,7 @@
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) return JSON.parse(raw);
-    } catch (e) { /* yangi baza */ }
+    } catch (e) { /* fresh database */ }
     const db = seedDB();
     localStorage.setItem(STORE_KEY, JSON.stringify(db));
     return db;
@@ -188,9 +188,9 @@
     return 'good';
   }
   function statusChip(level) {
-    if (level === 'critical') return '<span class="chip critical">⛔ Jiddiy xavf</span>';
-    if (level === 'warning') return '<span class="chip warning">⚠ E\'tibor kerak</span>';
-    return '<span class="chip good">✓ Yaxshi</span>';
+    if (level === 'critical') return '<span class="chip critical">⛔ At risk</span>';
+    if (level === 'warning') return '<span class="chip warning">⚠ Needs attention</span>';
+    return '<span class="chip good">✓ On track</span>';
   }
   function classStats(c) {
     const sess = sessionsOf(c.id);
@@ -251,7 +251,7 @@
     clearTimeout(toast._t);
     toast._t = setTimeout(() => t.classList.remove('show'), 2400);
   }
-  function modal(title, bodyHTML, onSubmit, submitLabel = 'Saqlash') {
+  function modal(title, bodyHTML, onSubmit, submitLabel = 'Save') {
     const root = $('#modal-root');
     root.innerHTML = `
       <div class="modal-back">
@@ -260,7 +260,7 @@
           ${bodyHTML}
           <div class="error hidden" data-err></div>
           <div class="actions">
-            <button type="button" class="btn ghost" data-close>Bekor qilish</button>
+            <button type="button" class="btn ghost" data-close>Cancel</button>
             <button type="submit" class="btn">${esc(submitLabel)}</button>
           </div>
         </form>
@@ -283,8 +283,8 @@
     if (first) first.focus();
     return form;
   }
-  function ask(msg, onYes, yesLabel = 'Ha, davom etish') {
-    modal('Tasdiqlang', `<p style="margin:0;line-height:1.5">${esc(msg)}</p>`, () => { setTimeout(onYes, 0); }, yesLabel);
+  function ask(msg, onYes, yesLabel = 'Yes, continue') {
+    modal('Please confirm', `<p style="margin:0;line-height:1.5">${esc(msg)}</p>`, () => { setTimeout(onYes, 0); }, yesLabel);
   }
   const tip = $('#tooltip');
   function showTip(html, x, y) {
@@ -340,7 +340,7 @@
       else return go('#/dashboard');
     } catch (e) {
       console.error(e);
-      content = `<div class="card empty-state">Sahifani ochib bo'lmadi: ${esc(e.message)}</div>`;
+      content = `<div class="card empty-state">Could not open this page: ${esc(e.message)}</div>`;
     }
     app.innerHTML = shell(u, page, content);
     $('[data-logout]').onclick = () => { sessionStorage.removeItem(SESSION_KEY); go('#/login'); render(); };
@@ -349,20 +349,20 @@
 
   function shell(u, page, content) {
     const items = u.role === 'student'
-      ? [['me', '📊', 'Mening natijalarim'], ['lessons', '🎓', 'Darslarim']]
+      ? [['me', '📊', 'My Results'], ['lessons', '🎓', 'My Lessons']]
       : [
-          ['dashboard', '📈', 'Nazorat paneli'],
-          ['classes', '🏫', u.role === 'admin' ? 'Sinf xonalar' : 'Sinf xonalarim'],
-          ['students', '👥', "O'quvchilar"],
-          ...(u.role === 'admin' ? [['staff', '🧑‍🏫', 'Xodimlar'], ['settings', '⚙️', 'Sozlamalar']] : []),
+          ['dashboard', '📈', 'Control Dashboard'],
+          ['classes', '🏫', u.role === 'admin' ? 'Classrooms' : 'My Classrooms'],
+          ['students', '👥', 'Students'],
+          ...(u.role === 'admin' ? [['staff', '🧑‍🏫', 'Staff'], ['settings', '⚙️', 'Settings']] : []),
         ];
     const activeKey = page === 'class' ? 'classes' : page === 'student' ? 'students' : page;
     return `
       <div class="shell">
         <aside class="sidebar">
-          <div class="brand"><div class="brand-logo">ن</div><div><b>Nur Academy</b><small>Onlayn akademiya</small></div></div>
+          <div class="brand"><div class="brand-logo">W</div><div><b>Work Here For After Academy</b><small>Online academy</small></div></div>
           <nav class="nav">${items.map(([k, ico, label]) => `<a href="#/${k}" class="${activeKey === k ? 'active' : ''}"><span class="ico">${ico}</span>${label}</a>`).join('')}</nav>
-          <div class="me"><div><span class="role">${ROLE_LABEL[u.role]}</span><b>${esc(u.name)}</b></div><button data-logout>Chiqish</button></div>
+          <div class="me"><div><span class="role">${ROLE_LABEL[u.role]}</span><b>${esc(u.name)}</b></div><button data-logout>Log out</button></div>
         </aside>
         <main class="main">${content}</main>
       </div>`;
@@ -378,27 +378,27 @@
         <section class="login-hero">
           <div style="position:relative;z-index:1">
             <div class="arabic">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
-            <h1>Nur Academy</h1>
-            <p>Onlayn Islomiy akademiya: har bir guruhda 50–60 o'quvchi uchun jonli sinf xonalar, davomat, baholar va to'liq nazorat paneli.</p>
+            <h1>Work Here For After Academy</h1>
+            <p>An online Islamic academy: live classrooms for groups of 50–60 students, attendance, grades and a full control dashboard.</p>
             <div class="course-pills">${COURSES.map((c) => `<span>${esc(c.name)}</span>`).join('')}</div>
           </div>
-          <p class="small" style="position:relative;z-index:1">« Sizlarning eng yaxshilaringiz Qur'onni o'rgangan va o'rgatganlaringizdir »</p>
+          <p class="small" style="position:relative;z-index:1">“The best of you are those who learn the Quran and teach it.”</p>
         </section>
         <section class="login-panel">
           <form class="login-card" id="login-form" novalidate>
-            <h2>Panelga kirish</h2>
-            <p class="muted" style="margin:0 0 22px">Login va parolingizni kiriting.</p>
-            <label class="field"><span>Login</span><input class="input" name="login" autocomplete="username" required /></label>
-            <label class="field"><span>Parol</span><input class="input" name="pass" type="password" autocomplete="current-password" required /></label>
+            <h2>Sign in to your panel</h2>
+            <p class="muted" style="margin:0 0 22px">Enter your username and password.</p>
+            <label class="field"><span>Username</span><input class="input" name="login" autocomplete="username" required /></label>
+            <label class="field"><span>Password</span><input class="input" name="pass" type="password" autocomplete="current-password" required /></label>
             <div class="error hidden" id="login-err"></div>
-            <button class="btn block" type="submit">Kirish</button>
+            <button class="btn block" type="submit">Sign in</button>
             <div class="demo-box">
-              <b>Demo hisoblar</b> — bosing, maydonlar to'ldiriladi:
+              <b>Demo accounts</b> — click to fill in the fields:
               <div class="demo-btns">
                 <button type="button" data-demo="admin|admin123"><b>Administrator</b><span>admin / admin123</span></button>
-                <button type="button" data-demo="koordinator1|koord123"><b>Koordinator</b><span>koordinator1 / koord123</span></button>
-                <button type="button" data-demo="ustoz1|ustoz123"><b>Ustoz</b><span>ustoz1 / ustoz123</span></button>
-                <button type="button" data-demo="t001|1234"><b>O'quvchi</b><span>t001 / 1234</span></button>
+                <button type="button" data-demo="coordinator1|coord123"><b>Coordinator</b><span>coordinator1 / coord123</span></button>
+                <button type="button" data-demo="teacher1|teacher123"><b>Teacher</b><span>teacher1 / teacher123</span></button>
+                <button type="button" data-demo="s001|1234"><b>Student</b><span>s001 / 1234</span></button>
               </div>
             </div>
           </form>
@@ -415,7 +415,7 @@
       const u = DB.users.find((x) => x.login.toLowerCase() === login && x.pass === form.pass.value);
       if (!u) {
         const el = $('#login-err');
-        el.textContent = "Login yoki parol noto'g'ri.";
+        el.textContent = 'Incorrect username or password.';
         el.classList.remove('hidden');
         return;
       }
@@ -425,7 +425,7 @@
   }
 
   // ------------------------------------------------------------------
-  // Nazorat paneli (dashboard)
+  // Control dashboard
   // ------------------------------------------------------------------
   function pageDashboard(u) {
     const classes = visibleClasses(u);
@@ -444,32 +444,32 @@
     const riskList = [...riskStudents.values()].sort((a, b) => (a.level === b.level ? (a.att ?? 100) - (b.att ?? 100) : a.level === 'critical' ? -1 : 1));
     const todayCount = classes.filter((c) => c.days.includes(new Date().getDay())).length;
 
-    const scopeNote = u.role === 'admin' ? 'Butun akademiya bo\'yicha' : `Sizga biriktirilgan ${classes.length} ta sinf bo'yicha`;
+    const scopeNote = u.role === 'admin' ? 'Across the whole academy' : `Across your ${classes.length} assigned classrooms`;
 
     return `
       <div class="page-head">
-        <div><h1>Nazorat paneli</h1><p>${scopeNote} · ${fmtDate(todayISO())}</p></div>
-        ${canManage(u) ? '<a class="btn" href="#/classes">+ Sinf xona ochish</a>' : ''}
+        <div><h1>Control Dashboard</h1><p>${scopeNote} · ${fmtDate(todayISO())}</p></div>
+        ${canManage(u) ? '<a class="btn" href="#/classes">+ Open a classroom</a>' : ''}
       </div>
 
       <div class="grid tiles">
-        <div class="card tile"><div class="label">O'quvchilar</div><div class="value">${studentIds.size}</div><div class="hint">${classes.length} ta guruhda</div></div>
-        <div class="card tile"><div class="label">Sinf xonalar bandligi</div><div class="value">${pct(totalCap ? (allPer.length / totalCap) * 100 : null)}</div><div class="hint">${allPer.length} / ${totalCap} o'rin</div></div>
-        <div class="card tile"><div class="label">O'rtacha davomat</div><div class="value">${pct(attAll)}</div><div class="hint">Barcha darslar bo'yicha</div></div>
-        <div class="card tile"><div class="label">O'rtacha ball</div><div class="value">${fmtScore(scoreAll)}</div><div class="hint">100 ballik tizimda</div></div>
-        <div class="card tile"><div class="label">E'tibor talab qiladi</div><div class="value">${riskList.length}</div><div class="hint">Bugun ${todayCount} ta dars rejada</div></div>
+        <div class="card tile"><div class="label">Students</div><div class="value">${studentIds.size}</div><div class="hint">in ${classes.length} groups</div></div>
+        <div class="card tile"><div class="label">Classroom occupancy</div><div class="value">${pct(totalCap ? (allPer.length / totalCap) * 100 : null)}</div><div class="hint">${allPer.length} / ${totalCap} seats</div></div>
+        <div class="card tile"><div class="label">Average attendance</div><div class="value">${pct(attAll)}</div><div class="hint">Across all lessons</div></div>
+        <div class="card tile"><div class="label">Average score</div><div class="value">${fmtScore(scoreAll)}</div><div class="hint">Out of 100</div></div>
+        <div class="card tile"><div class="label">Need attention</div><div class="value">${riskList.length}</div><div class="hint">${todayCount} lessons scheduled today</div></div>
       </div>
 
       <div class="grid two">
         <div class="card">
-          <h3>Davomat dinamikasi</h3>
-          <div class="sub">Oxirgi 12 dars, kurslar kesimida (%)</div>
+          <h3>Attendance trend</h3>
+          <div class="sub">Last 12 lessons, by course (%)</div>
           ${courseLegend()}
           <div class="line-chart" id="att-chart"></div>
         </div>
         <div class="card">
-          <h3>Sinf xonalar to'lganligi</h3>
-          <div class="sub">O'quvchilar soni / sig'im</div>
+          <h3>Classroom capacity</h3>
+          <div class="sub">Students enrolled / capacity</div>
           ${courseLegend()}
           <div class="hbars">
             ${stats.map(({ c, s }) => `
@@ -477,17 +477,17 @@
                 <div class="name"><a href="#/class/${c.id}">${esc(c.name)}</a></div>
                 <div class="track"><div class="fill" style="width:${Math.min(100, s.fill)}%;background:${courseOf(c.courseId).color}"></div></div>
                 <div class="val">${s.enrolled}/${c.capacity}</div>
-              </div>`).join('') || '<div class="empty-state">Sinf xonalar yo\'q</div>'}
+              </div>`).join('') || '<div class="empty-state">No classrooms yet</div>'}
           </div>
         </div>
       </div>
 
       <div class="card mt">
-        <h3>Guruhlar kesimida nazorat</h3>
-        <div class="sub">Qatorni bosib sinf xonaga o'ting</div>
+        <h3>Overview by group</h3>
+        <div class="sub">Click a row to open the classroom</div>
         <div class="table-wrap">
           <table class="t">
-            <thead><tr><th>Sinf xona</th><th>Kurs</th><th>Ustoz</th><th>Koordinator</th><th class="r">O'quvchi</th><th class="r">Davomat</th><th class="r">O'rt. ball</th><th class="r">Darslar</th><th>Holat</th></tr></thead>
+            <thead><tr><th>Classroom</th><th>Course</th><th>Teacher</th><th>Coordinator</th><th class="r">Students</th><th class="r">Attendance</th><th class="r">Avg. score</th><th class="r">Lessons</th><th>Status</th></tr></thead>
             <tbody>
               ${stats.map(({ c, s }) => `
                 <tr class="click" data-href="#/class/${c.id}">
@@ -499,7 +499,7 @@
                   <td class="r">${pct(s.att)}</td>
                   <td class="r">${fmtScore(s.score)}</td>
                   <td class="r">${s.lessons}</td>
-                  <td>${s.risk ? `<span class="chip ${s.risk > 10 ? 'critical' : 'warning'}">${s.risk > 10 ? '⛔' : '⚠'} ${s.risk} o'quvchi</span>` : statusChip('good')}</td>
+                  <td>${s.risk ? `<span class="chip ${s.risk > 10 ? 'critical' : 'warning'}">${s.risk > 10 ? '⛔' : '⚠'} ${s.risk} students</span>` : statusChip('good')}</td>
                 </tr>`).join('')}
             </tbody>
           </table>
@@ -507,21 +507,21 @@
       </div>
 
       <div class="card mt">
-        <h3>E'tibor talab qiladigan o'quvchilar</h3>
-        <div class="sub">Davomati 70% dan yoki o'rtacha bali 60 dan past. Jiddiy xavf: davomat &lt; 50% yoki ball &lt; 45.</div>
+        <h3>Students who need attention</h3>
+        <div class="sub">Attendance below 70% or average score below 60. At risk: attendance &lt; 50% or score &lt; 45.</div>
         <div class="table-wrap">
           <table class="t">
-            <thead><tr><th>O'quvchi</th><th>Guruh</th><th class="r">Davomat</th><th class="r">O'rt. ball</th><th>Holat</th></tr></thead>
+            <thead><tr><th>Student</th><th>Group</th><th class="r">Attendance</th><th class="r">Avg. score</th><th>Status</th></tr></thead>
             <tbody>
               ${riskList.slice(0, 25).map((p) => {
                 const s = userById(p.sid);
                 const cl = classesOfStudent(p.sid).filter((c) => classes.includes(c)).map((c) => esc(c.name)).join(', ');
                 return `<tr class="click" data-href="#/student/${p.sid}"><td><b>${esc(s?.name)}</b> <span class="small muted">${esc(s?.login)}</span></td><td class="small">${cl}</td><td class="r">${pct(p.att)}</td><td class="r">${fmtScore(p.sc)}</td><td>${statusChip(p.level)}</td></tr>`;
-              }).join('') || '<tr><td colspan="5" class="empty-state">Hammasi yaxshi 👍</td></tr>'}
+              }).join('') || '<tr><td colspan="5" class="empty-state">Everyone is on track 👍</td></tr>'}
             </tbody>
           </table>
         </div>
-        ${riskList.length > 25 ? `<p class="small muted">Yana ${riskList.length - 25} ta o'quvchi — to'liq ro'yxat <a href="#/students">O'quvchilar</a> bo'limida.</p>` : ''}
+        ${riskList.length > 25 ? `<p class="small muted">${riskList.length - 25} more students — see the full list under <a href="#/students">Students</a>.</p>` : ''}
       </div>`;
   }
 
@@ -546,7 +546,7 @@
       return { course, values };
     }).filter((s) => s.values.some((v) => v != null));
 
-    if (!series.length) { host.innerHTML = '<div class="empty-state">Hali darslar o\'tilmagan</div>'; return; }
+    if (!series.length) { host.innerHTML = '<div class="empty-state">No lessons held yet</div>'; return; }
 
     const W = 560, H = 240, padL = 36, padR = 12, padT = 10, padB = 26;
     const all = series.flatMap((s) => s.values).filter((v) => v != null);
@@ -559,7 +559,7 @@
 
     const path = (vals) => vals.map((v, i) => (v == null ? null : `${x(i)},${y(v)}`)).filter(Boolean).map((p, i) => (i ? 'L' : 'M') + p).join(' ');
     host.innerHTML = `
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kurslar bo'yicha davomat dinamikasi">
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Attendance trend by course">
         ${ticks.map((t) => `<line class="grid-line" x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}"/><text class="axis-label" x="${padL - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join('')}
         ${Array.from({ length: N }, (_, i) => `<text class="axis-label" x="${x(i)}" y="${H - 6}" text-anchor="middle">${i + 1}</text>`).join('')}
         <line class="crosshair" id="xh" x1="0" x2="0" y1="${padT}" y2="${H - padB}" visibility="hidden"/>
@@ -567,7 +567,7 @@
         <g id="xh-dots"></g>
         <rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" fill="transparent" id="hit"/>
       </svg>
-      <div class="small muted" style="text-align:center;margin-top:4px">Dars tartib raqami</div>`;
+      <div class="small muted" style="text-align:center;margin-top:4px">Lesson number</div>`;
 
     const svg = $('svg', host), hit = $('#hit', host), xh = $('#xh', host), dots = $('#xh-dots', host);
     hit.addEventListener('mousemove', (e) => {
@@ -577,26 +577,26 @@
       const i = Math.max(0, Math.min(N - 1, Math.round(((loc.x - padL) / (W - padL - padR)) * (N - 1))));
       xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
       dots.innerHTML = series.filter((s) => s.values[i] != null).map((s) => `<circle cx="${x(i)}" cy="${y(s.values[i])}" r="5" fill="${s.course.hex}" stroke="#fff" stroke-width="2"/>`).join('');
-      showTip(`<b>${i + 1}-dars</b>${series.map((s) => `<div class="row"><i class="dot" style="background:${s.course.hex}"></i>${esc(s.course.name)}: <b>${pct(s.values[i])}</b></div>`).join('')}`, e.clientX, e.clientY);
+      showTip(`<b>Lesson ${i + 1}</b>${series.map((s) => `<div class="row"><i class="dot" style="background:${s.course.hex}"></i>${esc(s.course.name)}: <b>${pct(s.values[i])}</b></div>`).join('')}`, e.clientX, e.clientY);
     });
     hit.addEventListener('mouseleave', () => { xh.setAttribute('visibility', 'hidden'); dots.innerHTML = ''; hideTip(); });
   }
 
   // ------------------------------------------------------------------
-  // Sinf xonalar ro'yxati
+  // Classroom list
   // ------------------------------------------------------------------
   function pageClasses(u) {
     const classes = visibleClasses(u);
     return `
       <div class="page-head">
-        <div><h1>${u.role === 'admin' ? 'Sinf xonalar' : 'Sinf xonalarim'}</h1><p>Har bir sinf xona ${DEFAULT_CAPACITY} o'ringacha — jonli dars, davomat va baholar shu yerda.</p></div>
-        ${canManage(u) ? '<button class="btn" data-new-class>+ Yangi sinf xona</button>' : ''}
+        <div><h1>${u.role === 'admin' ? 'Classrooms' : 'My Classrooms'}</h1><p>Each classroom holds up to ${DEFAULT_CAPACITY} students — live lessons, attendance and grades all in one place.</p></div>
+        ${canManage(u) ? '<button class="btn" data-new-class>+ New classroom</button>' : ''}
       </div>
       <div class="toolbar">
-        <select class="input" id="course-filter"><option value="">Barcha kurslar</option>${COURSES.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+        <select class="input" id="course-filter"><option value="">All courses</option>${COURSES.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
       </div>
       <div class="class-grid" id="class-grid">
-        ${classes.map((c) => classCard(c)).join('') || '<div class="card empty-state">Hozircha sinf xona yo\'q</div>'}
+        ${classes.map((c) => classCard(c)).join('') || '<div class="card empty-state">No classrooms yet</div>'}
       </div>`;
   }
   function classCard(c) {
@@ -611,16 +611,16 @@
         <div class="meta">
           <div>🧑‍🏫 ${esc(userById(c.teacherId)?.name || '—')}</div>
           <div>🗓 ${scheduleText(c)}</div>
-          <div>⏭ Keyingi dars: ${nl ? fmtDay(nl) + ' ' + c.time : '—'}</div>
+          <div>⏭ Next lesson: ${nl ? fmtDay(nl) + ' ' + c.time : '—'}</div>
         </div>
         <div class="cap">
-          <div class="lbl"><span>Bandlik</span><b class="num">${s.enrolled} / ${c.capacity}${s.fill >= 100 ? ' · to\'lgan' : ''}</b></div>
+          <div class="lbl"><span>Occupancy</span><b class="num">${s.enrolled} / ${c.capacity}${s.fill >= 100 ? ' · full' : ''}</b></div>
           <div class="bar"><i style="width:${Math.min(100, s.fill)}%;background:${fillColor}"></i></div>
         </div>
         <div class="stats">
-          <div><b>${pct(s.att)}</b><small>Davomat</small></div>
-          <div><b>${fmtScore(s.score)}</b><small>O'rt. ball</small></div>
-          <div><b>${s.risk}</b><small>Xavf ostida</small></div>
+          <div><b>${pct(s.att)}</b><small>Attendance</small></div>
+          <div><b>${fmtScore(s.score)}</b><small>Avg. score</small></div>
+          <div><b>${s.risk}</b><small>At risk</small></div>
         </div>
       </div>`;
   }
@@ -629,45 +629,45 @@
     const staff = (role) => DB.users.filter((x) => x.role === role);
     const days = c.days || [1, 3, 5];
     return `
-      <label class="field"><span>Sinf xona nomi</span><input class="input" name="name" value="${esc(c.name || '')}" placeholder="Masalan: Arab tili — A1 (3-guruh)" required /></label>
+      <label class="field"><span>Classroom name</span><input class="input" name="name" value="${esc(c.name || '')}" placeholder="e.g. Arabic — A1 (Group 3)" required /></label>
       <div class="form-row">
-        <label class="field"><span>Kurs</span><select class="input" name="courseId">${COURSES.map((x) => `<option value="${x.id}" ${c.courseId === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
-        <label class="field"><span>Sig'imi (o'rin)</span><input class="input" type="number" name="capacity" min="1" max="${MAX_CAPACITY}" value="${c.capacity || DEFAULT_CAPACITY}" /></label>
+        <label class="field"><span>Course</span><select class="input" name="courseId">${COURSES.map((x) => `<option value="${x.id}" ${c.courseId === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+        <label class="field"><span>Capacity (seats)</span><input class="input" type="number" name="capacity" min="1" max="${MAX_CAPACITY}" value="${c.capacity || DEFAULT_CAPACITY}" /></label>
       </div>
       <div class="form-row">
-        <label class="field"><span>Ustoz</span><select class="input" name="teacherId">${staff('teacher').map((x) => `<option value="${x.id}" ${c.teacherId === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
-        <label class="field"><span>Koordinator</span><select class="input" name="coordinatorId">${staff('coordinator').map((x) => `<option value="${x.id}" ${c.coordinatorId === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+        <label class="field"><span>Teacher</span><select class="input" name="teacherId">${staff('teacher').map((x) => `<option value="${x.id}" ${c.teacherId === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+        <label class="field"><span>Coordinator</span><select class="input" name="coordinatorId">${staff('coordinator').map((x) => `<option value="${x.id}" ${c.coordinatorId === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       </div>
-      <label class="field"><span>Dars kunlari</span>
+      <label class="field"><span>Lesson days</span>
         <div style="display:flex;gap:10px;flex-wrap:wrap;font-weight:400">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<label><input type="checkbox" name="day_${d}" ${days.includes(d) ? 'checked' : ''}/> ${DAY_SHORT[d]}</label>`).join('')}</div>
       </label>
       <div class="form-row">
-        <label class="field"><span>Vaqti</span><input class="input" type="time" name="time" value="${esc(c.time || '19:00')}" /></label>
-        <label class="field"><span>Onlayn dars havolasi</span><input class="input" name="link" value="${esc(c.link || '')}" placeholder="https://meet.google.com/..." /></label>
+        <label class="field"><span>Time</span><input class="input" type="time" name="time" value="${esc(c.time || '19:00')}" /></label>
+        <label class="field"><span>Online lesson link</span><input class="input" name="link" value="${esc(c.link || '')}" placeholder="https://meet.google.com/..." /></label>
       </div>`;
   }
   function readClassForm(d, u) {
     const name = (d.name || '').trim();
-    if (!name) return { err: 'Sinf xona nomini kiriting.' };
+    if (!name) return { err: 'Enter a classroom name.' };
     const capacity = parseInt(d.capacity, 10);
-    if (!(capacity >= 1 && capacity <= MAX_CAPACITY)) return { err: `Sig'im 1 dan ${MAX_CAPACITY} gacha bo'lishi kerak.` };
+    if (!(capacity >= 1 && capacity <= MAX_CAPACITY)) return { err: `Capacity must be between 1 and ${MAX_CAPACITY}.` };
     const days = [0, 1, 2, 3, 4, 5, 6].filter((x) => d['day_' + x]);
-    if (!days.length) return { err: 'Kamida bitta dars kunini tanlang.' };
+    if (!days.length) return { err: 'Choose at least one lesson day.' };
     const link = (d.link || '').trim();
-    if (link && !/^https?:\/\//i.test(link)) return { err: 'Havola http:// yoki https:// bilan boshlanishi kerak.' };
+    if (link && !/^https?:\/\//i.test(link)) return { err: 'The link must start with http:// or https://.' };
     return { val: { name, courseId: d.courseId, capacity, teacherId: d.teacherId, coordinatorId: u.role === 'coordinator' ? u.id : d.coordinatorId, days, time: d.time || '19:00', link } };
   }
 
   // ------------------------------------------------------------------
-  // Bitta sinf xona
+  // Single classroom
   // ------------------------------------------------------------------
   let liveDraft = null; // { classId, sessionId|null, date, topic, attendance }
 
   function pageClass(u, id, tab) {
     const c = classById(id);
-    if (!c || !visibleClasses(u).includes(c)) return '<div class="card empty-state">Sinf xona topilmadi yoki sizga biriktirilmagan.</div>';
+    if (!c || !visibleClasses(u).includes(c)) return '<div class="card empty-state">Classroom not found or not assigned to you.</div>';
     const s = classStats(c);
-    const tabs = [['live', '🎥 Jonli dars va davomat'], ['grades', '📝 Baholar'], ['students', "👥 O'quvchilar (" + s.enrolled + ')'], ['history', '🗂 Darslar tarixi']];
+    const tabs = [['live', '🎥 Live lesson & attendance'], ['grades', '📝 Grades'], ['students', '👥 Students (' + s.enrolled + ')'], ['history', '🗂 Lesson history']];
     let body = '';
     if (tab === 'live') body = tabLive(u, c);
     else if (tab === 'grades') body = tabGrades(u, c);
@@ -675,22 +675,22 @@
     else body = tabHistory(c);
 
     return `
-      <div class="crumb"><a href="#/classes">Sinf xonalar</a> / ${esc(c.name)}</div>
+      <div class="crumb"><a href="#/classes">Classrooms</a> / ${esc(c.name)}</div>
       <div class="page-head">
         <div><h1>${esc(c.name)}</h1><p>${courseTag(c.courseId)}</p></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          ${c.link ? `<a class="btn gold" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener">▶ Onlayn darsga kirish</a>` : ''}
-          ${canManage(u) ? '<button class="btn ghost" data-edit-class>✎ Tahrirlash</button>' : ''}
+          ${c.link ? `<a class="btn gold" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener">▶ Join online lesson</a>` : ''}
+          ${canManage(u) ? '<button class="btn ghost" data-edit-class>✎ Edit</button>' : ''}
         </div>
       </div>
       <div class="card" style="margin-bottom:16px">
         <div class="info-strip">
-          <div><span>Ustoz</span>${esc(userById(c.teacherId)?.name || '—')}</div>
-          <div><span>Koordinator</span>${esc(userById(c.coordinatorId)?.name || '—')}</div>
-          <div><span>Jadval</span>${scheduleText(c)}</div>
-          <div><span>Bandlik</span><b class="num">${s.enrolled} / ${c.capacity}</b> (${c.capacity - s.enrolled} bo'sh o'rin)</div>
-          <div><span>Davomat</span><b>${pct(s.att)}</b></div>
-          <div><span>O'rtacha ball</span><b>${fmtScore(s.score)}</b></div>
+          <div><span>Teacher</span>${esc(userById(c.teacherId)?.name || '—')}</div>
+          <div><span>Coordinator</span>${esc(userById(c.coordinatorId)?.name || '—')}</div>
+          <div><span>Schedule</span>${scheduleText(c)}</div>
+          <div><span>Occupancy</span><b class="num">${s.enrolled} / ${c.capacity}</b> (${c.capacity - s.enrolled} free seats)</div>
+          <div><span>Attendance</span><b>${pct(s.att)}</b></div>
+          <div><span>Average score</span><b>${fmtScore(s.score)}</b></div>
         </div>
       </div>
       <div class="tabs">${tabs.map(([k, l]) => `<a href="#/class/${c.id}/${k}" class="${tab === k ? 'active' : ''}">${l}</a>`).join('')}</div>
@@ -705,35 +705,35 @@
     const students = c.studentIds.map(userById).filter(Boolean);
     const counts = { p: 0, l: 0, a: 0, none: 0 };
     students.forEach((s) => counts[d.attendance[s.id] || 'none']++);
-    const ST = { p: 'Keldi', l: 'Kechikdi', a: 'Kelmadi' };
+    const ST = { p: 'Present', l: 'Late', a: 'Absent' };
     const seats = [];
     for (let i = 0; i < c.capacity; i++) {
       const s = students[i];
-      if (!s) { seats.push(`<div class="seat empty">${i + 1}<br/>bo'sh</div>`); continue; }
+      if (!s) { seats.push(`<div class="seat empty">${i + 1}<br/>empty</div>`); continue; }
       const st = d.attendance[s.id] || '';
-      seats.push(`<div class="seat ${st}" data-seat="${s.id}" title="${esc(s.name)} — bosing: keldi → kechikdi → kelmadi">
+      seats.push(`<div class="seat ${st}" data-seat="${s.id}" title="${esc(s.name)} — click: present → late → absent">
         <div class="av">${esc(initials(s.name))}</div><div class="nm">${i + 1}. ${esc(s.name.split(' ')[0])}</div><div class="st">${st ? ST[st] : '—'}</div></div>`);
     }
     return `
       <div class="card">
-        <h3>${d.sessionId ? 'Darsni tahrirlash' : 'Jonli dars — davomat olish'}</h3>
-        <div class="sub">O'quvchi o'rnini bosing: <b>keldi → kechikdi → kelmadi</b>. ${c.capacity} o'rinli sinf xona.</div>
+        <h3>${d.sessionId ? 'Edit lesson' : 'Live lesson — take attendance'}</h3>
+        <div class="sub">Click a student's seat: <b>present → late → absent</b>. ${c.capacity}-seat classroom.</div>
         <div class="live-head">
-          <label class="field"><span>Sana</span><input class="input" type="date" id="live-date" value="${esc(d.date)}" /></label>
-          <label class="field" style="flex:1;min-width:220px"><span>Mavzu</span><input class="input" id="live-topic" value="${esc(d.topic)}" placeholder="Masalan: ${esc(TOPICS[c.courseId][0])}" list="topic-list" /></label>
+          <label class="field"><span>Date</span><input class="input" type="date" id="live-date" value="${esc(d.date)}" /></label>
+          <label class="field" style="flex:1;min-width:220px"><span>Topic</span><input class="input" id="live-topic" value="${esc(d.topic)}" placeholder="e.g. ${esc(TOPICS[c.courseId][0])}" list="topic-list" /></label>
           <datalist id="topic-list">${TOPICS[c.courseId].map((t) => `<option value="${esc(t)}">`).join('')}</datalist>
-          <button class="btn ghost" data-all="p">✓ Hammasi keldi</button>
-          <button class="btn ghost" data-all="a">✗ Hammasi kelmadi</button>
-          <button class="btn" data-save-live>💾 Davomatni saqlash</button>
-          ${d.sessionId ? '<button class="btn ghost" data-new-live>+ Yangi dars</button>' : ''}
+          <button class="btn ghost" data-all="p">✓ All present</button>
+          <button class="btn ghost" data-all="a">✗ All absent</button>
+          <button class="btn" data-save-live>💾 Save attendance</button>
+          ${d.sessionId ? '<button class="btn ghost" data-new-live>+ New lesson</button>' : ''}
         </div>
         <div class="live-counts">
-          <span class="chip good">✓ Keldi: ${counts.p}</span>
-          <span class="chip warning">⏱ Kechikdi: ${counts.l}</span>
-          <span class="chip critical">✗ Kelmadi: ${counts.a}</span>
-          <span class="chip neutral">Belgilanmagan: ${counts.none}</span>
+          <span class="chip good">✓ Present: ${counts.p}</span>
+          <span class="chip warning">⏱ Late: ${counts.l}</span>
+          <span class="chip critical">✗ Absent: ${counts.a}</span>
+          <span class="chip neutral">Not marked: ${counts.none}</span>
         </div>
-        ${students.length ? `<div class="seats">${seats.join('')}</div>` : '<div class="empty-state">Bu sinf xonada hali o\'quvchi yo\'q. «O\'quvchilar» bo\'limidan qo\'shing.</div>'}
+        ${students.length ? `<div class="seats">${seats.join('')}</div>` : '<div class="empty-state">No students in this classroom yet. Add them from the “Students” tab.</div>'}
       </div>`;
   }
 
@@ -747,24 +747,24 @@
         <div class="toolbar" style="justify-content:space-between">
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <select class="input" id="assess-select">${list.map((a) => `<option value="${a.id}" ${sel && a.id === sel.id ? 'selected' : ''}>${esc(a.title)} · ${fmtDate(a.date)}</option>`).join('')}</select>
-            ${sel ? `<span class="small muted">${vals.length}/${students.length} baholangan · o'rtacha ${fmtScore(avg(vals.map((v) => (v / sel.max) * 100)))}</span>` : ''}
+            ${sel ? `<span class="small muted">${vals.length}/${students.length} graded · average ${fmtScore(avg(vals.map((v) => (v / sel.max) * 100)))}</span>` : ''}
           </div>
           <div style="display:flex;gap:8px">
-            <button class="btn ghost" data-new-assess>+ Yangi baholash</button>
-            ${sel ? '<button class="btn" data-save-grades>💾 Baholarni saqlash</button>' : ''}
+            <button class="btn ghost" data-new-assess>+ New assessment</button>
+            ${sel ? '<button class="btn" data-save-grades>💾 Save grades</button>' : ''}
           </div>
         </div>
         ${sel ? `
         <div class="table-wrap">
           <table class="t">
-            <thead><tr><th>#</th><th>O'quvchi</th><th>Login</th><th class="r">Ball (max ${sel.max})</th><th class="r">Umumiy o'rtacha</th></tr></thead>
+            <thead><tr><th>#</th><th>Student</th><th>Username</th><th class="r">Score (max ${sel.max})</th><th class="r">Overall average</th></tr></thead>
             <tbody>
               ${students.map((s, i) => `<tr><td class="num">${i + 1}</td><td>${esc(s.name)}</td><td class="muted">${esc(s.login)}</td>
                 <td class="r"><input class="score" type="number" min="0" max="${sel.max}" data-score="${s.id}" value="${sel.scores[s.id] ?? ''}" /></td>
                 <td class="r">${fmtScore(scoreAvg(s.id, c.id))}</td></tr>`).join('')}
             </tbody>
           </table>
-        </div>` : '<div class="empty-state">Hali baholash yaratilmagan.</div>'}
+        </div>` : '<div class="empty-state">No assessments created yet.</div>'}
       </div>`;
   }
 
@@ -773,20 +773,20 @@
     return `
       <div class="card">
         <div class="toolbar" style="justify-content:space-between">
-          <input class="input" id="cs-search" placeholder="Ism yoki login bo'yicha qidirish..." />
-          ${canManage(u) ? `<div style="display:flex;gap:8px"><button class="btn ghost" data-enroll-existing>+ Mavjud o'quvchini qo'shish</button><button class="btn" data-enroll-new>+ Yangi o'quvchi</button></div>` : ''}
+          <input class="input" id="cs-search" placeholder="Search by name or username..." />
+          ${canManage(u) ? `<div style="display:flex;gap:8px"><button class="btn ghost" data-enroll-existing>+ Add existing student</button><button class="btn" data-enroll-new>+ New student</button></div>` : ''}
         </div>
         <div class="table-wrap">
           <table class="t" id="cs-table">
-            <thead><tr><th>#</th><th>O'quvchi</th><th>Login</th><th class="r">Davomat</th><th class="r">O'rt. ball</th><th>Holat</th><th></th></tr></thead>
+            <thead><tr><th>#</th><th>Student</th><th>Username</th><th class="r">Attendance</th><th class="r">Avg. score</th><th>Status</th><th></th></tr></thead>
             <tbody>
               ${c.studentIds.map((sid, i) => {
                 const st = userById(sid); const p = per[sid];
                 if (!st) return '';
                 return `<tr data-search="${esc((st.name + ' ' + st.login).toLowerCase())}"><td class="num">${i + 1}</td><td><a href="#/student/${sid}">${esc(st.name)}</a></td><td class="muted">${esc(st.login)}</td>
                   <td class="r">${pct(p.att)}</td><td class="r">${fmtScore(p.sc)}</td><td>${statusChip(p.level)}</td>
-                  <td class="r">${canManage(u) ? `<button class="btn danger sm" data-unenroll="${sid}">Chiqarish</button>` : ''}</td></tr>`;
-              }).join('') || '<tr><td colspan="7" class="empty-state">O\'quvchilar yo\'q</td></tr>'}
+                  <td class="r">${canManage(u) ? `<button class="btn danger sm" data-unenroll="${sid}">Remove</button>` : ''}</td></tr>`;
+              }).join('') || '<tr><td colspan="7" class="empty-state">No students</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -799,14 +799,14 @@
       <div class="card">
         <div class="table-wrap">
           <table class="t">
-            <thead><tr><th>Sana</th><th>Mavzu</th><th class="r">Keldi</th><th class="r">Kechikdi</th><th class="r">Kelmadi</th><th class="r">Davomat</th><th></th></tr></thead>
+            <thead><tr><th>Date</th><th>Topic</th><th class="r">Present</th><th class="r">Late</th><th class="r">Absent</th><th class="r">Attendance</th><th></th></tr></thead>
             <tbody>
               ${sess.map((s) => {
                 const v = Object.values(s.attendance);
                 const p = v.filter((x) => x === 'p').length, l = v.filter((x) => x === 'l').length, a = v.filter((x) => x === 'a').length;
                 return `<tr><td>${fmtDate(s.date)}</td><td>${esc(s.topic || '—')}</td><td class="r">${p}</td><td class="r">${l}</td><td class="r">${a}</td><td class="r"><b>${pct(v.length ? ((p + l) / v.length) * 100 : null)}</b></td>
-                  <td class="r"><button class="btn ghost sm" data-edit-session="${s.id}">Tahrirlash</button></td></tr>`;
-              }).join('') || '<tr><td colspan="7" class="empty-state">Hali dars o\'tilmagan</td></tr>'}
+                  <td class="r"><button class="btn ghost sm" data-edit-session="${s.id}">Edit</button></td></tr>`;
+              }).join('') || '<tr><td colspan="7" class="empty-state">No lessons held yet</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -814,16 +814,16 @@
   }
 
   function enrollCheck(c, n = 1) {
-    if (c.studentIds.length + n > c.capacity) return `Sinf xona to'lgan (${c.studentIds.length}/${c.capacity}). Sig'imni oshiring yoki yangi guruh oching.`;
+    if (c.studentIds.length + n > c.capacity) return `This classroom is full (${c.studentIds.length}/${c.capacity}). Increase the capacity or open a new group.`;
     return null;
   }
   function nextStudentLogin() {
     const nums = DB.users.filter((x) => x.role === 'student').map((x) => parseInt(String(x.login).replace(/\D/g, ''), 10)).filter((n) => !isNaN(n));
-    return 't' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');
+    return 's' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(3, '0');
   }
 
   // ------------------------------------------------------------------
-  // O'quvchilar
+  // Students
   // ------------------------------------------------------------------
   function pageStudents(u) {
     const classes = visibleClasses(u);
@@ -836,23 +836,23 @@
     }).filter((r) => r.s);
     return `
       <div class="page-head">
-        <div><h1>O'quvchilar</h1><p>${rows.length} ta o'quvchi${u.role !== 'admin' ? ' — sizning guruhlaringizda' : ''}</p></div>
-        ${u.role === 'admin' ? '<button class="btn" data-add-student>+ Yangi o\'quvchi</button>' : ''}
+        <div><h1>Students</h1><p>${rows.length} students${u.role !== 'admin' ? ' — in your groups' : ''}</p></div>
+        ${u.role === 'admin' ? '<button class="btn" data-add-student>+ New student</button>' : ''}
       </div>
       <div class="card">
         <div class="toolbar">
-          <input class="input" id="st-search" placeholder="Ism yoki login..." />
-          <select class="input" id="st-class"><option value="">Barcha guruhlar</option>${classes.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
-          <select class="input" id="st-level"><option value="">Barcha holatlar</option><option value="critical">⛔ Jiddiy xavf</option><option value="warning">⚠ E'tibor kerak</option><option value="good">✓ Yaxshi</option></select>
+          <input class="input" id="st-search" placeholder="Name or username..." />
+          <select class="input" id="st-class"><option value="">All groups</option>${classes.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+          <select class="input" id="st-level"><option value="">All statuses</option><option value="critical">⛔ At risk</option><option value="warning">⚠ Needs attention</option><option value="good">✓ On track</option></select>
           <span class="small muted" id="st-count"></span>
         </div>
         <div class="table-wrap">
           <table class="t" id="st-table">
-            <thead><tr><th>O'quvchi</th><th>Login</th><th>Guruh(lar)</th><th class="r">Davomat</th><th class="r">O'rt. ball</th><th>Holat</th></tr></thead>
+            <thead><tr><th>Student</th><th>Username</th><th>Group(s)</th><th class="r">Attendance</th><th class="r">Avg. score</th><th>Status</th></tr></thead>
             <tbody>
               ${rows.map((r) => `<tr class="click" data-href="#/student/${r.s.id}" data-search="${esc((r.s.name + ' ' + r.s.login).toLowerCase())}" data-classes="${r.cls.map((c) => c.id).join(' ')}" data-level="${r.level}">
                 <td><b>${esc(r.s.name)}</b></td><td class="muted">${esc(r.s.login)}</td>
-                <td class="small">${r.cls.map((c) => esc(c.name)).join('<br/>') || '<span class="muted">Biriktirilmagan</span>'}</td>
+                <td class="small">${r.cls.map((c) => esc(c.name)).join('<br/>') || '<span class="muted">Not assigned</span>'}</td>
                 <td class="r">${pct(r.att)}</td><td class="r">${fmtScore(r.sc)}</td><td>${statusChip(r.level)}</td></tr>`).join('')}
             </tbody>
           </table>
@@ -862,12 +862,12 @@
 
   function pageStudentProfile(sid, self, viewer) {
     const s = userById(sid);
-    if (!s || s.role !== 'student') return '<div class="card empty-state">O\'quvchi topilmadi.</div>';
+    if (!s || s.role !== 'student') return '<div class="card empty-state">Student not found.</div>';
     let classes = classesOfStudent(sid);
     if (viewer && viewer.role !== 'admin') {
       const vis = visibleClasses(viewer);
       classes = classes.filter((c) => vis.includes(c));
-      if (!classes.length) return '<div class="card empty-state">Bu o\'quvchi sizning guruhlaringizda emas.</div>';
+      if (!classes.length) return '<div class="card empty-state">This student is not in your groups.</div>';
     }
     const att = attendanceStats(sid);
     const sc = scoreAvg(sid);
@@ -882,64 +882,64 @@
       const ranking = c.studentIds.map((x) => ({ x, v: scoreAvg(x, c.id) })).filter((r) => r.v != null).sort((p, q) => q.v - p.v);
       const rank = ranking.findIndex((r) => r.x === sid) + 1;
       const nl = nextLesson(c);
-      const SYM = { p: '✓', l: 'K', a: '✗' };
-      const LBL = { p: 'Keldi', l: 'Kechikdi', a: 'Kelmadi' };
+      const SYM = { p: '✓', l: 'L', a: '✗' };
+      const LBL = { p: 'Present', l: 'Late', a: 'Absent' };
       return `
         <div class="card mt" style="border-top:4px solid ${course.color}">
           ${courseTag(c.courseId)}
           <h3 style="font-size:18px;margin:6px 0 4px">${esc(c.name)}</h3>
           <div class="sub">🧑‍🏫 ${esc(userById(c.teacherId)?.name || '—')} · 🗓 ${scheduleText(c)}</div>
           <div class="grid tiles" style="margin-bottom:8px">
-            <div class="tile" style="padding:0"><div class="label">Davomat</div><div class="value">${pct(a.rate)}</div><div class="hint">${a.p + a.l} / ${a.total} dars</div></div>
-            <div class="tile" style="padding:0"><div class="label">O'rtacha ball</div><div class="value">${fmtScore(myAvg)}</div><div class="hint">guruh o'rtachasi ${fmtScore(classStats(c).score)}</div></div>
-            <div class="tile" style="padding:0"><div class="label">Guruhdagi o'rni</div><div class="value">${rank ? rank : '—'}<span style="font-size:16px;color:var(--ink-2)"> / ${ranking.length}</span></div><div class="hint">ball bo'yicha</div></div>
+            <div class="tile" style="padding:0"><div class="label">Attendance</div><div class="value">${pct(a.rate)}</div><div class="hint">${a.p + a.l} / ${a.total} lessons</div></div>
+            <div class="tile" style="padding:0"><div class="label">Average score</div><div class="value">${fmtScore(myAvg)}</div><div class="hint">group average ${fmtScore(classStats(c).score)}</div></div>
+            <div class="tile" style="padding:0"><div class="label">Rank in group</div><div class="value">${rank ? rank : '—'}<span style="font-size:16px;color:var(--ink-2)"> / ${ranking.length}</span></div><div class="hint">by score</div></div>
           </div>
           <div class="grid half">
             <div>
-              <h4 style="margin:8px 0 10px">Baholar</h4>
+              <h4 style="margin:8px 0 10px">Grades</h4>
               <div class="score-list">
                 ${assess.map((as) => {
                   const v = as.scores[sid];
                   const p = v != null && v !== '' ? (v / as.max) * 100 : null;
-                  return `<div class="score-row" data-tip="${esc(as.title)} · ${fmtDate(as.date)} · ${p == null ? 'topshirilmagan' : v + ' / ' + as.max}">
+                  return `<div class="score-row" data-tip="${esc(as.title)} · ${fmtDate(as.date)} · ${p == null ? 'not submitted' : v + ' / ' + as.max}">
                     <span>${esc(as.title)}</span>
                     <div class="track">${p != null ? `<div class="fill" style="width:${p}%;background:${course.color}"></div>` : ''}</div>
                     <span class="v">${p == null ? '<span class="muted">—</span>' : v}</span></div>`;
-                }).join('') || '<div class="muted small">Hali baholar yo\'q</div>'}
+                }).join('') || '<div class="muted small">No grades yet</div>'}
               </div>
             </div>
             <div>
-              <h4 style="margin:8px 0 10px">Davomat tarixi</h4>
-              <div class="att-strip">${sess.map((x) => `<i class="${x.attendance[sid]}" data-tip="${fmtDate(x.date)} · ${esc(x.topic)} · ${LBL[x.attendance[sid]]}">${SYM[x.attendance[sid]]}</i>`).join('') || '<span class="muted small">Hali dars yo\'q</span>'}</div>
-              <div class="legend small" style="margin-top:10px"><span>✓ Keldi</span><span>K Kechikdi</span><span>✗ Kelmadi</span></div>
+              <h4 style="margin:8px 0 10px">Attendance history</h4>
+              <div class="att-strip">${sess.map((x) => `<i class="${x.attendance[sid]}" data-tip="${fmtDate(x.date)} · ${esc(x.topic)} · ${LBL[x.attendance[sid]]}">${SYM[x.attendance[sid]]}</i>`).join('') || '<span class="muted small">No lessons yet</span>'}</div>
+              <div class="legend small" style="margin-top:10px"><span>✓ Present</span><span>L Late</span><span>✗ Absent</span></div>
             </div>
           </div>
           <div class="next-lesson">
-            <div><b>Keyingi dars:</b> ${nl ? fmtDay(nl, true) + ', ' + c.time : '—'}</div>
-            ${c.link ? `<a class="btn gold sm" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener">▶ Darsga kirish</a>` : ''}
+            <div><b>Next lesson:</b> ${nl ? fmtDay(nl, true) + ', ' + c.time : '—'}</div>
+            ${c.link ? `<a class="btn gold sm" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener">▶ Join lesson</a>` : ''}
           </div>
         </div>`;
     }).join('');
 
     return `
-      ${self ? '' : `<div class="crumb"><a href="#/students">O'quvchilar</a> / ${esc(s.name)}</div>`}
+      ${self ? '' : `<div class="crumb"><a href="#/students">Students</a> / ${esc(s.name)}</div>`}
       <div class="page-head">
-        <div><h1>${self ? 'Assalomu alaykum, ' + esc(s.name.split(' ')[0]) + '!' : esc(s.name)}</h1><p>${self ? 'Sizning natijalaringiz va darslaringiz' : 'Login: ' + esc(s.login)} · ${statusChip(level)}</p></div>
-        ${!self && viewer && viewer.role === 'admin' ? `<button class="btn ghost" data-reset-pass="${s.id}">🔑 Parolni yangilash</button>` : ''}
+        <div><h1>${self ? 'Assalamu alaikum, ' + esc(s.name.split(' ')[0]) + '!' : esc(s.name)}</h1><p>${self ? 'Your results and lessons' : 'Username: ' + esc(s.login)} · ${statusChip(level)}</p></div>
+        ${!self && viewer && viewer.role === 'admin' ? `<button class="btn ghost" data-reset-pass="${s.id}">🔑 Reset password</button>` : ''}
       </div>
       <div class="grid tiles">
-        <div class="card tile"><div class="label">Umumiy davomat</div><div class="value">${pct(att.rate)}</div><div class="hint">${att.p} keldi · ${att.l} kechikdi · ${att.a} kelmadi</div></div>
-        <div class="card tile"><div class="label">Umumiy o'rtacha ball</div><div class="value">${fmtScore(sc)}</div><div class="hint">100 ballik tizimda</div></div>
-        <div class="card tile"><div class="label">Kurslar</div><div class="value">${classes.length}</div><div class="hint">${classes.map((c) => esc(courseOf(c.courseId).name)).join(', ') || '—'}</div></div>
+        <div class="card tile"><div class="label">Overall attendance</div><div class="value">${pct(att.rate)}</div><div class="hint">${att.p} present · ${att.l} late · ${att.a} absent</div></div>
+        <div class="card tile"><div class="label">Overall average score</div><div class="value">${fmtScore(sc)}</div><div class="hint">Out of 100</div></div>
+        <div class="card tile"><div class="label">Courses</div><div class="value">${classes.length}</div><div class="hint">${classes.map((c) => esc(courseOf(c.courseId).name)).join(', ') || '—'}</div></div>
       </div>
-      ${classBlocks || '<div class="card empty-state">Siz hali hech qaysi guruhga biriktirilmagansiz. Koordinatoringizga murojaat qiling.</div>'}`;
+      ${classBlocks || '<div class="card empty-state">You are not assigned to any group yet. Please contact your coordinator.</div>'}`;
   }
 
   function pageStudentLessons(u) {
     const classes = classesOfStudent(u.id);
     const upcoming = classes.map((c) => ({ c, d: nextLesson(c) })).filter((x) => x.d).sort((a, b) => a.d - b.d);
     return `
-      <div class="page-head"><div><h1>Darslarim</h1><p>Dars jadvali va onlayn sinf xonaga kirish</p></div></div>
+      <div class="page-head"><div><h1>My Lessons</h1><p>Lesson schedule and online classroom access</p></div></div>
       <div class="class-grid">
         ${upcoming.map(({ c, d }) => `
           <div class="card" style="border-top:4px solid ${courseOf(c.courseId).color}">
@@ -950,30 +950,30 @@
               <div>🗓 ${scheduleText(c)}</div>
               <div>⏭ ${fmtDay(d, true)}, ${c.time}</div>
             </div>
-            ${c.link ? `<a class="btn gold block mt" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener">▶ Onlayn darsga kirish</a>` : ''}
-          </div>`).join('') || '<div class="card empty-state">Darslar topilmadi.</div>'}
+            ${c.link ? `<a class="btn gold block mt" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener">▶ Join online lesson</a>` : ''}
+          </div>`).join('') || '<div class="card empty-state">No lessons found.</div>'}
       </div>`;
   }
 
   // ------------------------------------------------------------------
-  // Xodimlar & sozlamalar (faqat admin)
+  // Staff & settings (admin only)
   // ------------------------------------------------------------------
   function pageStaff() {
     const staff = DB.users.filter((x) => x.role === 'coordinator' || x.role === 'teacher' || x.role === 'admin');
     return `
       <div class="page-head">
-        <div><h1>Xodimlar</h1><p>Administratorlar, koordinatorlar va ustozlar</p></div>
-        <button class="btn" data-add-staff>+ Yangi xodim</button>
+        <div><h1>Staff</h1><p>Administrators, coordinators and teachers</p></div>
+        <button class="btn" data-add-staff>+ New staff member</button>
       </div>
       <div class="card">
         <div class="table-wrap">
           <table class="t">
-            <thead><tr><th>Ism</th><th>Rol</th><th>Login</th><th>Biriktirilgan sinf xonalar</th><th class="r">O'quvchilar</th></tr></thead>
+            <thead><tr><th>Name</th><th>Role</th><th>Username</th><th>Assigned classrooms</th><th class="r">Students</th></tr></thead>
             <tbody>
               ${staff.map((x) => {
                 const cls = x.role === 'admin' ? [] : visibleClasses(x);
                 return `<tr><td><b>${esc(x.name)}</b></td><td>${ROLE_LABEL[x.role]}</td><td class="muted">${esc(x.login)}</td>
-                  <td class="small">${x.role === 'admin' ? 'Barchasi' : cls.map((c) => `<a href="#/class/${c.id}">${esc(c.name)}</a>`).join('<br/>') || '<span class="muted">—</span>'}</td>
+                  <td class="small">${x.role === 'admin' ? 'All' : cls.map((c) => `<a href="#/class/${c.id}">${esc(c.name)}</a>`).join('<br/>') || '<span class="muted">—</span>'}</td>
                   <td class="r">${x.role === 'admin' ? '—' : cls.reduce((a, c) => a + c.studentIds.length, 0)}</td></tr>`;
               }).join('')}
             </tbody>
@@ -984,23 +984,23 @@
 
   function pageSettings() {
     return `
-      <div class="page-head"><div><h1>Sozlamalar</h1><p>Ma'lumotlar bazasi va eksport</p></div></div>
+      <div class="page-head"><div><h1>Settings</h1><p>Database and export</p></div></div>
       <div class="grid half">
         <div class="card">
-          <h3>Ma'lumotlarni eksport qilish</h3>
-          <div class="sub">Barcha foydalanuvchilar, sinf xonalar, davomat va baholarni JSON fayl sifatida yuklab oling (zaxira nusxa).</div>
-          <button class="btn" data-export>⬇ JSON yuklab olish</button>
-          <button class="btn ghost" data-export-csv>⬇ O'quvchilar natijalari (CSV)</button>
+          <h3>Export data</h3>
+          <div class="sub">Download all users, classrooms, attendance and grades as a JSON file (backup).</div>
+          <button class="btn" data-export>⬇ Download JSON</button>
+          <button class="btn ghost" data-export-csv>⬇ Student results (CSV)</button>
         </div>
         <div class="card">
-          <h3>Ma'lumotlarni import qilish</h3>
-          <div class="sub">Avval eksport qilingan JSON faylni qayta yuklang.</div>
+          <h3>Import data</h3>
+          <div class="sub">Upload a previously exported JSON file.</div>
           <input type="file" accept="application/json" id="import-file" class="input" />
         </div>
         <div class="card">
-          <h3>Demo ma'lumotlarni tiklash</h3>
-          <div class="sub">Barcha o'zgarishlar o'chiriladi va boshlang'ich demo ma'lumotlar qayta yaratiladi.</div>
-          <button class="btn danger" data-reset>↺ Demo holatga qaytarish</button>
+          <h3>Reset demo data</h3>
+          <div class="sub">All changes will be deleted and the original demo data recreated.</div>
+          <button class="btn danger" data-reset>↺ Restore demo data</button>
         </div>
       </div>`;
   }
@@ -1017,7 +1017,7 @@
   // Hodisalar
   // ------------------------------------------------------------------
   function afterRender(u, page, id, tab) {
-    // Qatorni bosib o'tish
+    // Click a row to navigate
     $$('[data-href]').forEach((el) => el.addEventListener('click', (e) => {
       if (e.target.closest('a, button, input, select')) return;
       go(el.dataset.href);
@@ -1030,7 +1030,7 @@
     $$('[data-tip-class]').forEach((el) => {
       const c = classById(el.dataset.tipClass);
       const s = classStats(c);
-      el.addEventListener('mousemove', (e) => showTip(`<b>${esc(c.name)}</b><div>${esc(courseOf(c.courseId).name)}</div><div>O'quvchilar: <b>${s.enrolled}/${c.capacity}</b></div><div>Bo'sh o'rin: <b>${c.capacity - s.enrolled}</b></div><div>Davomat: <b>${pct(s.att)}</b></div>`, e.clientX, e.clientY));
+      el.addEventListener('mousemove', (e) => showTip(`<b>${esc(c.name)}</b><div>${esc(courseOf(c.courseId).name)}</div><div>Students: <b>${s.enrolled}/${c.capacity}</b></div><div>Free seats: <b>${c.capacity - s.enrolled}</b></div><div>Attendance: <b>${pct(s.att)}</b></div>`, e.clientX, e.clientY));
       el.addEventListener('mouseleave', hideTip);
     });
 
@@ -1040,15 +1040,15 @@
       const f = $('#course-filter');
       f.onchange = () => $$('#class-grid .class-card').forEach((el) => el.classList.toggle('hidden', !!f.value && el.dataset.course !== f.value));
       const nb = $('[data-new-class]');
-      if (nb) nb.onclick = () => modal('Yangi sinf xona ochish', classForm(u.role === 'coordinator' ? { coordinatorId: u.id } : {}), (d) => {
+      if (nb) nb.onclick = () => modal('Open a new classroom', classForm(u.role === 'coordinator' ? { coordinatorId: u.id } : {}), (d) => {
         const r = readClassForm(d, u);
         if (r.err) return r.err;
         const c = { id: uid('c'), ...r.val, studentIds: [] };
         DB.classrooms.push(c);
         save();
-        toast('Sinf xona ochildi');
+        toast('Classroom opened');
         go('#/class/' + c.id + '/students');
-      }, 'Ochish');
+      }, 'Open');
     }
 
     if (page === 'class') bindClass(u, classById(id), tab);
@@ -1062,7 +1062,7 @@
           tr.classList.toggle('hidden', !ok);
           if (ok) n++;
         });
-        cnt.textContent = n + ' ta natija';
+        cnt.textContent = n + ' results';
       };
       q.oninput = cl.onchange = lv.onchange = apply;
       apply();
@@ -1072,39 +1072,39 @@
 
     if (page === 'student') {
       const rb = $('[data-reset-pass]');
-      if (rb) rb.onclick = () => modal('Parolni yangilash', `<label class="field"><span>Yangi parol</span><input class="input" name="pass" minlength="4" required /></label>`, (d) => {
-        if (!d.pass || d.pass.length < 4) return 'Parol kamida 4 belgidan iborat bo\'lsin.';
+      if (rb) rb.onclick = () => modal('Reset password', `<label class="field"><span>New password</span><input class="input" name="pass" minlength="4" required /></label>`, (d) => {
+        if (!d.pass || d.pass.length < 4) return 'Password must be at least 4 characters.';
         userById(rb.dataset.resetPass).pass = d.pass;
-        save(); toast('Parol yangilandi');
+        save(); toast('Password updated');
       });
     }
 
     if (page === 'staff') {
-      $('[data-add-staff]').onclick = () => modal('Yangi xodim', `
-        <label class="field"><span>F.I.Sh.</span><input class="input" name="name" required /></label>
+      $('[data-add-staff]').onclick = () => modal('New staff member', `
+        <label class="field"><span>Full name</span><input class="input" name="name" required /></label>
         <div class="form-row">
-          <label class="field"><span>Rol</span><select class="input" name="role"><option value="coordinator">Koordinator</option><option value="teacher">Ustoz</option><option value="admin">Administrator</option></select></label>
-          <label class="field"><span>Login</span><input class="input" name="login" required /></label>
+          <label class="field"><span>Role</span><select class="input" name="role"><option value="coordinator">Coordinator</option><option value="teacher">Teacher</option><option value="admin">Administrator</option></select></label>
+          <label class="field"><span>Username</span><input class="input" name="login" required /></label>
         </div>
-        <label class="field"><span>Parol</span><input class="input" name="pass" required /></label>`, (d) => {
-        if (!d.name.trim() || !d.login.trim() || !d.pass) return 'Barcha maydonlarni to\'ldiring.';
-        if (DB.users.some((x) => x.login.toLowerCase() === d.login.trim().toLowerCase())) return 'Bu login band.';
+        <label class="field"><span>Password</span><input class="input" name="pass" required /></label>`, (d) => {
+        if (!d.name.trim() || !d.login.trim() || !d.pass) return 'Please fill in all fields.';
+        if (DB.users.some((x) => x.login.toLowerCase() === d.login.trim().toLowerCase())) return 'This username is already taken.';
         DB.users.push({ id: uid('u'), role: d.role, name: d.name.trim(), login: d.login.trim(), pass: d.pass });
-        save(); toast('Xodim qo\'shildi'); render();
+        save(); toast('Staff member added'); render();
       });
     }
 
     if (page === 'settings') {
-      $('[data-export]').onclick = () => download('nur-academy-' + todayISO() + '.json', JSON.stringify(DB, null, 2), 'application/json');
+      $('[data-export]').onclick = () => download('wfa-academy-' + todayISO() + '.json', JSON.stringify(DB, null, 2), 'application/json');
       $('[data-export-csv]').onclick = () => {
-        const rows = [['Ism', 'Login', 'Guruh', 'Kurs', 'Davomat %', "O'rtacha ball"]];
+        const rows = [['Name', 'Username', 'Group', 'Course', 'Attendance %', 'Average score']];
         DB.classrooms.forEach((c) => c.studentIds.forEach((sid) => {
           const s = userById(sid); if (!s) return;
           const a = attendanceStats(sid, c.id).rate, sc = scoreAvg(sid, c.id);
           rows.push([s.name, s.login, c.name, courseOf(c.courseId).name, a == null ? '' : Math.round(a), sc == null ? '' : Math.round(sc)]);
         }));
         const csv = '﻿' + rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
-        download('natijalar-' + todayISO() + '.csv', csv, 'text/csv');
+        download('results-' + todayISO() + '.csv', csv, 'text/csv');
       };
       $('#import-file').onchange = (e) => {
         const f = e.target.files[0]; if (!f) return;
@@ -1113,15 +1113,15 @@
             const d = JSON.parse(t);
             if (!Array.isArray(d.users) || !Array.isArray(d.classrooms) || !Array.isArray(d.sessions) || !Array.isArray(d.assessments)) throw new Error('format');
             if (!d.users.some((x) => x.role === 'admin')) throw new Error('admin');
-            DB = d; save(); toast('Ma\'lumotlar import qilindi'); render();
-          } catch (err) { toast('Fayl formati noto\'g\'ri'); }
+            DB = d; save(); toast('Data imported'); render();
+          } catch (err) { toast('Invalid file format'); }
         });
       };
       $('[data-reset]').onclick = () => {
-        ask('Barcha o\'zgarishlar o\'chiriladi va demo ma\'lumotlar qayta yaratiladi.', () => {
+        ask('All changes will be deleted and the demo data recreated.', () => {
           DB = seedDB(); save(); liveDraft = null;
           sessionStorage.setItem(SESSION_KEY, 'u_admin');
-          toast('Demo ma\'lumotlar tiklandi'); render();
+          toast('Demo data restored'); render();
         });
       };
     }
@@ -1129,44 +1129,44 @@
 
   function studentModal(classForEnroll) {
     const login = nextStudentLogin();
-    modal(classForEnroll ? 'Yangi o\'quvchi qo\'shish' : 'Yangi o\'quvchi', `
-      <label class="field"><span>F.I.Sh.</span><input class="input" name="name" required /></label>
+    modal(classForEnroll ? 'Add a new student' : 'New student', `
+      <label class="field"><span>Full name</span><input class="input" name="name" required /></label>
       <div class="form-row">
-        <label class="field"><span>Login</span><input class="input" name="login" value="${login}" required /></label>
-        <label class="field"><span>Parol</span><input class="input" name="pass" value="${String(Math.floor(1000 + Math.random() * 9000))}" required /></label>
+        <label class="field"><span>Username</span><input class="input" name="login" value="${login}" required /></label>
+        <label class="field"><span>Password</span><input class="input" name="pass" value="${String(Math.floor(1000 + Math.random() * 9000))}" required /></label>
       </div>
-      ${classForEnroll ? '' : `<label class="field"><span>Guruhga biriktirish</span><select class="input" name="classId"><option value="">— keyinroq —</option>${DB.classrooms.map((c) => `<option value="${c.id}">${esc(c.name)} (${c.studentIds.length}/${c.capacity})</option>`).join('')}</select></label>`}
-      <p class="small muted">Login va parolni o'quvchiga yetkazing — u o'z paneliga shu bilan kiradi.</p>`, (d) => {
-      if (!d.name.trim() || !d.login.trim() || !d.pass) return 'Barcha maydonlarni to\'ldiring.';
-      if (DB.users.some((x) => x.login.toLowerCase() === d.login.trim().toLowerCase())) return 'Bu login band.';
+      ${classForEnroll ? '' : `<label class="field"><span>Assign to group</span><select class="input" name="classId"><option value="">— later —</option>${DB.classrooms.map((c) => `<option value="${c.id}">${esc(c.name)} (${c.studentIds.length}/${c.capacity})</option>`).join('')}</select></label>`}
+      <p class="small muted">Share the username and password with the student — they use them to sign in to their panel.</p>`, (d) => {
+      if (!d.name.trim() || !d.login.trim() || !d.pass) return 'Please fill in all fields.';
+      if (DB.users.some((x) => x.login.toLowerCase() === d.login.trim().toLowerCase())) return 'This username is already taken.';
       const c = classForEnroll || (d.classId ? classById(d.classId) : null);
       if (c) { const e = enrollCheck(c); if (e) return e; }
       const s = { id: uid('u'), role: 'student', name: d.name.trim(), login: d.login.trim(), pass: d.pass };
       DB.users.push(s);
       if (c) c.studentIds.push(s.id);
-      save(); toast(`O'quvchi qo'shildi: ${s.login} / ${s.pass}`); render();
-    }, 'Qo\'shish');
+      save(); toast(`Student added: ${s.login} / ${s.pass}`); render();
+    }, 'Add');
   }
 
   function bindClass(u, c, tab) {
     if (!c || !visibleClasses(u).includes(c)) return;
     const eb = $('[data-edit-class]');
     if (eb) eb.onclick = () => {
-      const form = modal('Sinf xonani tahrirlash', classForm(c) + (u.role === 'admin' ? '<button type="button" class="btn danger sm" data-del-class>🗑 Sinf xonani o\'chirish</button>' : ''), (d) => {
+      const form = modal('Edit classroom', classForm(c) + (u.role === 'admin' ? '<button type="button" class="btn danger sm" data-del-class>🗑 Delete classroom</button>' : ''), (d) => {
         const r = readClassForm(d, u);
         if (r.err) return r.err;
-        if (r.val.capacity < c.studentIds.length) return `Sig'im hozirgi o'quvchilar sonidan (${c.studentIds.length}) kam bo'lmasin.`;
+        if (r.val.capacity < c.studentIds.length) return `Capacity cannot be lower than the current number of students (${c.studentIds.length}).`;
         Object.assign(c, r.val);
-        save(); toast('Saqlandi'); render();
+        save(); toast('Saved'); render();
       });
       const del = $('[data-del-class]', form);
       if (del) del.onclick = () => {
-        ask(`«${c.name}» sinf xonasi, uning davomati va baholari o'chiriladi.`, () => {
+        ask(`The classroom “${c.name}” and all its attendance and grades will be deleted.`, () => {
           DB.classrooms = DB.classrooms.filter((x) => x.id !== c.id);
           DB.sessions = DB.sessions.filter((x) => x.classId !== c.id);
           DB.assessments = DB.assessments.filter((x) => x.classId !== c.id);
-          save(); toast('O\'chirildi'); go('#/classes');
-        }, 'O\'chirish');
+          save(); toast('Deleted'); go('#/classes');
+        }, 'Delete');
       };
     };
 
@@ -1184,7 +1184,7 @@
       if (nl) nl.onclick = () => { liveDraft = null; render(); };
       $('[data-save-live]').onclick = () => {
         const missing = c.studentIds.filter((sid) => !d.attendance[sid]).length;
-        if (!d.date) return toast('Sanani tanlang');
+        if (!d.date) return toast('Choose a date');
         const commit = () => {
         const attendance = {};
         c.studentIds.forEach((sid) => (attendance[sid] = d.attendance[sid] || 'a'));
@@ -1194,9 +1194,9 @@
         } else {
           DB.sessions.push({ id: uid('ses'), classId: c.id, date: d.date, topic: d.topic.trim(), attendance });
         }
-        save(); liveDraft = null; toast('Davomat saqlandi'); go('#/class/' + c.id + '/history');
+        save(); liveDraft = null; toast('Attendance saved'); go('#/class/' + c.id + '/history');
         };
-        if (missing) ask(`${missing} ta o'quvchi belgilanmagan — ular «kelmadi» deb saqlanadi.`, commit, 'Saqlash');
+        if (missing) ask(`${missing} students are not marked — they will be saved as “absent”.`, commit, 'Save');
         else commit();
       };
     }
@@ -1212,20 +1212,20 @@
     if (tab === 'grades') {
       const sel = $('#assess-select');
       if (sel) sel.onchange = () => { tabGrades.selected = sel.value; render(); };
-      $('[data-new-assess]').onclick = () => modal('Yangi baholash', `
-        <label class="field"><span>Nomi</span><input class="input" name="title" placeholder="Masalan: 7-test" required /></label>
+      $('[data-new-assess]').onclick = () => modal('New assessment', `
+        <label class="field"><span>Title</span><input class="input" name="title" placeholder="e.g. Quiz 7" required /></label>
         <div class="form-row">
-          <label class="field"><span>Turi</span><select class="input" name="type">${ASSESS_TYPES.map((t) => `<option>${esc(t)}</option>`).join('')}</select></label>
-          <label class="field"><span>Maksimal ball</span><input class="input" type="number" name="max" value="100" min="1" max="1000" /></label>
+          <label class="field"><span>Type</span><select class="input" name="type">${ASSESS_TYPES.map((t) => `<option>${esc(t)}</option>`).join('')}</select></label>
+          <label class="field"><span>Maximum score</span><input class="input" type="number" name="max" value="100" min="1" max="1000" /></label>
         </div>
-        <label class="field"><span>Sana</span><input class="input" type="date" name="date" value="${todayISO()}" /></label>`, (d) => {
+        <label class="field"><span>Date</span><input class="input" type="date" name="date" value="${todayISO()}" /></label>`, (d) => {
         const max = parseInt(d.max, 10);
-        if (!d.title.trim()) return 'Nomini kiriting.';
-        if (!(max >= 1)) return 'Maksimal ball noto\'g\'ri.';
+        if (!d.title.trim()) return 'Enter a title.';
+        if (!(max >= 1)) return 'Invalid maximum score.';
         const a = { id: uid('as'), classId: c.id, title: d.title.trim(), type: d.type, max, date: d.date || todayISO(), scores: {} };
         DB.assessments.push(a);
         tabGrades.selected = a.id;
-        save(); toast('Baholash yaratildi — ballarni kiriting'); render();
+        save(); toast('Assessment created — enter the scores'); render();
       }, 'Yaratish');
       const sv = $('[data-save-grades]');
       if (sv) sv.onclick = () => {
@@ -1238,8 +1238,8 @@
           if (isNaN(n) || n < 0 || n > a.max) { bad++; inp.style.borderColor = 'var(--critical)'; return; }
           a.scores[inp.dataset.score] = n;
         });
-        if (bad) return toast(`${bad} ta ball noto'g'ri (0–${a.max} oralig'ida bo'lsin)`);
-        save(); toast('Baholar saqlandi'); render();
+        if (bad) return toast(`${bad} scores are invalid (must be between 0 and ${a.max})`);
+        save(); toast('Grades saved'); render();
       };
     }
 
@@ -1248,10 +1248,10 @@
       q.oninput = () => $$('#cs-table tbody tr[data-search]').forEach((tr) => tr.classList.toggle('hidden', !tr.dataset.search.includes(q.value.toLowerCase())));
       $$('[data-unenroll]').forEach((b) => (b.onclick = () => {
         const s = userById(b.dataset.unenroll);
-        ask(`${s.name} ushbu guruhdan chiqarilsinmi? Tarixiy davomat va baholar saqlanib qoladi.`, () => {
+        ask(`Remove ${s.name} from this group? Past attendance and grades will be kept.`, () => {
           c.studentIds = c.studentIds.filter((x) => x !== s.id);
-          save(); toast('Guruhdan chiqarildi'); render();
-        }, 'Chiqarish');
+          save(); toast('Removed from group'); render();
+        }, 'Remove');
       }));
       const ne = $('[data-enroll-new]');
       if (ne) ne.onclick = () => { const e = enrollCheck(c); if (e) return toast(e); studentModal(c); };
@@ -1259,16 +1259,16 @@
       if (ex) ex.onclick = () => {
         const e = enrollCheck(c); if (e) return toast(e);
         const avail = DB.users.filter((x) => x.role === 'student' && !c.studentIds.includes(x.id)).sort((a, b) => a.name.localeCompare(b.name));
-        modal('Mavjud o\'quvchini qo\'shish', `
-          <p class="small muted">Bo'sh o'rinlar: ${c.capacity - c.studentIds.length}. Bir nechtasini tanlash uchun Ctrl/Cmd tugmasini bosib turing.</p>
-          <input class="input" id="enroll-q" placeholder="Qidirish..." style="margin-bottom:8px" />
-          <select class="input" name="ids" multiple size="12" id="enroll-list">${avail.map((x) => `<option value="${x.id}">${esc(x.name)} — ${esc(x.login)}${classesOfStudent(x.id).length ? '' : ' (guruhsiz)'}</option>`).join('')}</select>`, (d, form) => {
+        modal('Add existing students', `
+          <p class="small muted">Free seats: ${c.capacity - c.studentIds.length}. Hold Ctrl/Cmd to select several.</p>
+          <input class="input" id="enroll-q" placeholder="Search..." style="margin-bottom:8px" />
+          <select class="input" name="ids" multiple size="12" id="enroll-list">${avail.map((x) => `<option value="${x.id}">${esc(x.name)} — ${esc(x.login)}${classesOfStudent(x.id).length ? '' : ' (no group)'}</option>`).join('')}</select>`, (d, form) => {
           const ids = Array.from(form.querySelector('#enroll-list').selectedOptions).map((o) => o.value);
-          if (!ids.length) return 'Kamida bitta o\'quvchini tanlang.';
+          if (!ids.length) return 'Select at least one student.';
           const err = enrollCheck(c, ids.length); if (err) return err;
           c.studentIds.push(...ids);
-          save(); toast(ids.length + ' ta o\'quvchi qo\'shildi'); render();
-        }, 'Qo\'shish');
+          save(); toast(ids.length + ' students added'); render();
+        }, 'Add');
         const q2 = $('#enroll-q');
         q2.oninput = () => $$('#enroll-list option').forEach((o) => (o.hidden = !o.textContent.toLowerCase().includes(q2.value.toLowerCase())));
       };

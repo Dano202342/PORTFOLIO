@@ -1,28 +1,27 @@
-# Nur Academy — onlayn Islomiy akademiya
+# Work Here For After Academy
 
-Kurslar: **Arab tili**, **Islomiy qissalar va Qur'on**, **Tajvid**.
+Online Islamic academy management system. Courses: **Arabic Language**, **Islamic Stories & Quran**, **Tajweed**.
 
-Ochish: `/academy` (Vercel) yoki `academy/index.html` faylini brauzerda oching.
+Open `/academy` (Vercel) or `academy/index.html` in a browser.
 
-## Rollar va panellar
+## Roles and panels
 
-| Rol | Demo login | Nimani ko'radi |
+| Role | Demo login | What they see |
 |---|---|---|
-| Administrator | `admin` / `admin123` | Butun akademiya: nazorat paneli, barcha sinf xonalar, o'quvchilar, xodimlar, eksport/import |
-| Koordinator | `koordinator1` / `koord123` | Faqat o'ziga biriktirilgan sinf xonalar: davomat, baholar, o'quvchi qo'shish |
-| Ustoz | `ustoz1` / `ustoz123` | O'zi dars beradigan sinf xonalar: jonli dars davomati, baholar |
-| O'quvchi | `t001` / `1234` | Shaxsiy natijalar: davomat, baholar, guruhdagi o'rni, keyingi dars va darsga kirish havolasi |
+| Administrator | `admin` / `admin123` | The whole academy: control dashboard, all classrooms, students, staff, export/import |
+| Coordinator | `coordinator1` / `coord123` | Only their assigned classrooms: attendance, grades, enrolling students |
+| Teacher | `teacher1` / `teacher123` | The classrooms they teach: live-lesson attendance, grades |
+| Student | `s001` / `1234` | Their own results: attendance, grades, rank in group, next lesson and join link |
 
-## Asosiy imkoniyatlar
+## Features
 
-- **Sinf xonalar** — har biri 60 o'ringacha (sig'im sozlanadi). Kurs, ustoz, koordinator, dars kunlari/vaqti, onlayn dars havolasi.
-- **Jonli dars** — 60 o'rinli "o'rindiqlar" to'ri: bosib keldi / kechikdi / kelmadi belgilanadi, "Hammasi keldi" tugmasi.
-- **Baholar** — test, uy vazifasi, qiroat, yodlash, imtihon; butun guruh uchun bitta jadvalda kiritiladi.
-- **Nazorat paneli** — o'quvchilar soni, bandlik, o'rtacha davomat va ball, kurslar bo'yicha davomat grafigi, guruhlar jadvali, xavf ostidagi o'quvchilar.
-- **Eksport** — JSON zaxira nusxa va CSV natijalar.
+- **Classrooms** — up to 60 seats each (capacity adjustable). Course, teacher, coordinator, lesson days/time, online lesson link.
+- **Live lesson** — 60-seat grid: click a seat to mark present / late / absent, plus "All present".
+- **Grades** — quiz, homework, recitation, memorization, exam; entered for the whole group in one table.
+- **Control dashboard** — student count, occupancy, average attendance and score, attendance trend by course, per-group table, students who need attention.
+- **Export** — JSON backup and CSV results.
 
-## Muhim eslatma
+## Note
 
-Bu versiya ma'lumotlarni **brauzerning localStorage** xotirasida saqlaydi (demo/prototip).
-Haqiqiy foydalanish uchun (bir nechta qurilmadan kirish, xavfsiz parollar) server va ma'lumotlar bazasi
-(masalan Supabase/Firebase) ulanishi kerak — interfeys va ma'lumotlar modeli bunga tayyor.
+This version stores data in the browser's **localStorage** (demo/prototype). For real use across devices with secure
+passwords, connect a backend and database (e.g. Supabase/Firebase) — the UI and data model are ready for it.
