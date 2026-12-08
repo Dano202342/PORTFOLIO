@@ -35,7 +35,8 @@
   const pct = (v) => (v == null || isNaN(v) ? '—' : Math.round(v) + '%');
   const fmtScore = (v) => (v == null || isNaN(v) ? '—' : Math.round(v));
   const courseOf = (id) => COURSES.find((c) => c.id === id) || COURSES[0];
-  const todayISO = () => new Date().toISOString().slice(0, 10);
+  const localISO = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const todayISO = () => localISO(new Date());
   const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
   const DAY_LONG = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
   const pad = (n) => String(n).padStart(2, '0');
@@ -117,7 +118,7 @@
           const p = profiles[sid];
           attendance[sid] = r() < p.att ? (r() < 0.08 ? 'l' : 'p') : 'a';
         });
-        sessions.push({ id: 'ses_' + cls.id + '_' + s, classId: cls.id, date: d.toISOString().slice(0, 10), topic: topics[s % topics.length], attendance });
+        sessions.push({ id: 'ses_' + cls.id + '_' + s, classId: cls.id, date: localISO(d), topic: topics[s % topics.length], attendance });
       }
       // 6 ta baholash
       for (let a = 0; a < 6; a++) {
@@ -131,7 +132,7 @@
           const v = Math.round(p.ability * 100 + (r() - 0.5) * 24 + (p.att < 0.6 ? -10 : 0));
           scores[sid] = Math.max(0, Math.min(100, v));
         });
-        assessments.push({ id: 'as_' + cls.id + '_' + a, classId: cls.id, title: (a + 1) + '-' + type.toLowerCase(), type, max: 100, date: d.toISOString().slice(0, 10), scores });
+        assessments.push({ id: 'as_' + cls.id + '_' + a, classId: cls.id, title: (a + 1) + '-' + type.toLowerCase(), type, max: 100, date: localISO(d), scores });
       }
       classrooms.push(cls);
     });
@@ -281,6 +282,9 @@
     const first = $('input, select', form);
     if (first) first.focus();
     return form;
+  }
+  function ask(msg, onYes, yesLabel = 'Ha, davom etish') {
+    modal('Tasdiqlang', `<p style="margin:0;line-height:1.5">${esc(msg)}</p>`, () => { setTimeout(onYes, 0); }, yesLabel);
   }
   const tip = $('#tooltip');
   function showTip(html, x, y) {
@@ -1114,10 +1118,11 @@
         });
       };
       $('[data-reset]').onclick = () => {
-        if (!confirm('Barcha o\'zgarishlar o\'chiriladi. Davom etasizmi?')) return;
-        DB = seedDB(); save(); liveDraft = null;
-        sessionStorage.setItem(SESSION_KEY, 'u_admin');
-        toast('Demo ma\'lumotlar tiklandi'); render();
+        ask('Barcha o\'zgarishlar o\'chiriladi va demo ma\'lumotlar qayta yaratiladi.', () => {
+          DB = seedDB(); save(); liveDraft = null;
+          sessionStorage.setItem(SESSION_KEY, 'u_admin');
+          toast('Demo ma\'lumotlar tiklandi'); render();
+        });
       };
     }
   }
@@ -1156,11 +1161,12 @@
       });
       const del = $('[data-del-class]', form);
       if (del) del.onclick = () => {
-        if (!confirm(`«${c.name}» sinf xonasi, uning davomati va baholari o'chiriladi. Davom etasizmi?`)) return;
-        DB.classrooms = DB.classrooms.filter((x) => x.id !== c.id);
-        DB.sessions = DB.sessions.filter((x) => x.classId !== c.id);
-        DB.assessments = DB.assessments.filter((x) => x.classId !== c.id);
-        save(); $('#modal-root').innerHTML = ''; toast('O\'chirildi'); go('#/classes');
+        ask(`«${c.name}» sinf xonasi, uning davomati va baholari o'chiriladi.`, () => {
+          DB.classrooms = DB.classrooms.filter((x) => x.id !== c.id);
+          DB.sessions = DB.sessions.filter((x) => x.classId !== c.id);
+          DB.assessments = DB.assessments.filter((x) => x.classId !== c.id);
+          save(); toast('O\'chirildi'); go('#/classes');
+        }, 'O\'chirish');
       };
     };
 
@@ -1179,7 +1185,7 @@
       $('[data-save-live]').onclick = () => {
         const missing = c.studentIds.filter((sid) => !d.attendance[sid]).length;
         if (!d.date) return toast('Sanani tanlang');
-        if (missing && !confirm(`${missing} ta o'quvchi belgilanmagan — ular «kelmadi» deb saqlanadi. Davom etasizmi?`)) return;
+        const commit = () => {
         const attendance = {};
         c.studentIds.forEach((sid) => (attendance[sid] = d.attendance[sid] || 'a'));
         if (d.sessionId) {
@@ -1189,6 +1195,9 @@
           DB.sessions.push({ id: uid('ses'), classId: c.id, date: d.date, topic: d.topic.trim(), attendance });
         }
         save(); liveDraft = null; toast('Davomat saqlandi'); go('#/class/' + c.id + '/history');
+        };
+        if (missing) ask(`${missing} ta o'quvchi belgilanmagan — ular «kelmadi» deb saqlanadi.`, commit, 'Saqlash');
+        else commit();
       };
     }
 
@@ -1239,9 +1248,10 @@
       q.oninput = () => $$('#cs-table tbody tr[data-search]').forEach((tr) => tr.classList.toggle('hidden', !tr.dataset.search.includes(q.value.toLowerCase())));
       $$('[data-unenroll]').forEach((b) => (b.onclick = () => {
         const s = userById(b.dataset.unenroll);
-        if (!confirm(`${s.name} ushbu guruhdan chiqarilsinmi? (Tarixiy davomat va baholar saqlanib qoladi)`)) return;
-        c.studentIds = c.studentIds.filter((x) => x !== s.id);
-        save(); toast('Guruhdan chiqarildi'); render();
+        ask(`${s.name} ushbu guruhdan chiqarilsinmi? Tarixiy davomat va baholar saqlanib qoladi.`, () => {
+          c.studentIds = c.studentIds.filter((x) => x !== s.id);
+          save(); toast('Guruhdan chiqarildi'); render();
+        }, 'Chiqarish');
       }));
       const ne = $('[data-enroll-new]');
       if (ne) ne.onclick = () => { const e = enrollCheck(c); if (e) return toast(e); studentModal(c); };
