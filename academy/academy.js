@@ -12,9 +12,9 @@
   const MAX_CAPACITY = 100;
 
   const COURSES = [
-    { id: 'arab', name: 'Arabic Language', color: 'var(--c-arab)', hex: '#257de0' },
-    { id: 'quran', name: "Islamic Stories & Quran", color: 'var(--c-quran)', hex: '#f47230' },
-    { id: 'tajweed', name: 'Tajweed', color: 'var(--c-tajweed)', hex: '#00b894' },
+    { id: 'arab', name: 'Arabic Language', color: 'var(--c-arab)', hex: '#338ced' },
+    { id: 'quran', name: "Islamic Stories & Quran", color: 'var(--c-quran)', hex: '#e76624' },
+    { id: 'tajweed', name: 'Tajweed', color: 'var(--c-tajweed)', hex: '#00a888' },
   ];
   const ROLE_LABEL = { admin: 'Administrator', coordinator: 'Coordinator', teacher: 'Teacher', student: 'Student' };
   const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -299,6 +299,31 @@
   }
   const hideTip = () => (tip.hidden = true);
 
+  // ---- Islamic geometry (SVG) ----
+  function starPts(n, R, r, cx = 50, cy = 50, rot = -90) {
+    const pts = [];
+    for (let i = 0; i < n * 2; i++) {
+      const a = ((rot + (i * 180) / n) * Math.PI) / 180;
+      const rr = i % 2 ? r : R;
+      pts.push((cx + rr * Math.cos(a)).toFixed(2) + ',' + (cy + rr * Math.sin(a)).toFixed(2));
+    }
+    return pts.join(' ');
+  }
+  function khatam(cls = '') {
+    return `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${starPts(8, 48, 36)}" /><polygon points="${starPts(8, 30, 22, 50, 50, -67.5)}" /><circle cx="50" cy="50" r="12" /></svg>`;
+  }
+  function rosette() {
+    const layer = (inner) => `<div class="ro-layer"><svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg></div>`;
+    const petals = Array.from({ length: 16 }, (_, i) => `<ellipse cx="50" cy="26" rx="5" ry="20" transform="rotate(${i * 22.5} 50 50)" />`).join('');
+    const squares = Array.from({ length: 4 }, (_, i) => `<rect x="18" y="18" width="64" height="64" transform="rotate(${i * 22.5} 50 50)" />`).join('');
+    return `<div class="rosette" aria-hidden="true"><div class="ro-spin">
+      ${layer(`<circle cx="50" cy="50" r="49" /><circle cx="50" cy="50" r="45" />${petals}`)}
+      ${layer(squares)}
+      ${layer(`<polygon points="${starPts(16, 40, 30)}" /><polygon points="${starPts(8, 30, 21)}" />`)}
+      ${layer(`<polygon class="fill" points="${starPts(8, 17, 12)}" /><circle cx="50" cy="50" r="5" />`)}
+    </div></div>`;
+  }
+
   function courseTag(courseId) {
     const c = courseOf(courseId);
     return `<span class="course-tag"><i class="dot" style="background:${c.color}"></i>${esc(c.name)}</span>`;
@@ -360,7 +385,7 @@
     return `
       <div class="shell">
         <aside class="sidebar">
-          <div class="brand"><div class="brand-logo">W</div><div><b>Work Here For After Academy</b><small>Online academy</small></div></div>
+          <div class="brand"><div class="brand-logo">${khatam()}<b>W</b></div><div><b>Work Here For After Academy</b><small>Online academy</small></div></div>
           <nav class="nav">${items.map(([k, ico, label]) => `<a href="#/${k}" class="${activeKey === k ? 'active' : ''}"><span class="ico">${ico}</span>${label}</a>`).join('')}</nav>
           <div class="me"><div><span class="role">${ROLE_LABEL[u.role]}</span><b>${esc(u.name)}</b></div><button data-logout>Log out</button></div>
         </aside>
@@ -376,16 +401,18 @@
     app.innerHTML = `
       <div class="login-wrap">
         <section class="login-hero">
-          <div style="position:relative;z-index:1">
+          ${rosette()}
+          <div class="hero-copy">
             <div class="arabic">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
             <h1>Work Here For After Academy</h1>
             <p>An online Islamic academy: live classrooms for groups of 50–60 students, attendance, grades and a full control dashboard.</p>
             <div class="course-pills">${COURSES.map((c) => `<span>${esc(c.name)}</span>`).join('')}</div>
           </div>
-          <p class="small" style="position:relative;z-index:1">“The best of you are those who learn the Quran and teach it.”</p>
+          <p class="small hero-quote">“The best of you are those who learn the Quran and teach it.”</p>
         </section>
         <section class="login-panel">
-          <form class="login-card" id="login-form" novalidate>
+          <form class="login-card tilt" id="login-form" novalidate>
+            <div class="login-emblem">${khatam()}</div>
             <h2>Sign in to your panel</h2>
             <p class="muted" style="margin:0 0 22px">Enter your username and password.</p>
             <label class="field"><span>Username</span><input class="input" name="login" autocomplete="username" required /></label>
@@ -453,11 +480,11 @@
       </div>
 
       <div class="grid tiles">
-        <div class="card tile"><div class="label">Students</div><div class="value">${studentIds.size}</div><div class="hint">in ${classes.length} groups</div></div>
-        <div class="card tile"><div class="label">Classroom occupancy</div><div class="value">${pct(totalCap ? (allPer.length / totalCap) * 100 : null)}</div><div class="hint">${allPer.length} / ${totalCap} seats</div></div>
-        <div class="card tile"><div class="label">Average attendance</div><div class="value">${pct(attAll)}</div><div class="hint">Across all lessons</div></div>
-        <div class="card tile"><div class="label">Average score</div><div class="value">${fmtScore(scoreAll)}</div><div class="hint">Out of 100</div></div>
-        <div class="card tile"><div class="label">Need attention</div><div class="value">${riskList.length}</div><div class="hint">${todayCount} lessons scheduled today</div></div>
+        <div class="card tile tilt"><span class="tile-star">${khatam()}</span><div class="label">Students</div><div class="value">${studentIds.size}</div><div class="hint">in ${classes.length} groups</div></div>
+        <div class="card tile tilt"><span class="tile-star">${khatam()}</span><div class="label">Classroom occupancy</div><div class="value">${pct(totalCap ? (allPer.length / totalCap) * 100 : null)}</div><div class="hint">${allPer.length} / ${totalCap} seats</div></div>
+        <div class="card tile tilt"><span class="tile-star">${khatam()}</span><div class="label">Average attendance</div><div class="value">${pct(attAll)}</div><div class="hint">Across all lessons</div></div>
+        <div class="card tile tilt"><span class="tile-star">${khatam()}</span><div class="label">Average score</div><div class="value">${fmtScore(scoreAll)}</div><div class="hint">Out of 100</div></div>
+        <div class="card tile tilt"><span class="tile-star">${khatam()}</span><div class="label">Need attention</div><div class="value">${riskList.length}</div><div class="hint">${todayCount} lessons scheduled today</div></div>
       </div>
 
       <div class="grid two">
@@ -576,7 +603,7 @@
       const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
       const i = Math.max(0, Math.min(N - 1, Math.round(((loc.x - padL) / (W - padL - padR)) * (N - 1))));
       xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
-      dots.innerHTML = series.filter((s) => s.values[i] != null).map((s) => `<circle cx="${x(i)}" cy="${y(s.values[i])}" r="5" fill="${s.course.hex}" stroke="#fff" stroke-width="2"/>`).join('');
+      dots.innerHTML = series.filter((s) => s.values[i] != null).map((s) => `<circle cx="${x(i)}" cy="${y(s.values[i])}" r="5" fill="${s.course.hex}" stroke="#0b1d19" stroke-width="2"/>`).join('');
       showTip(`<b>Lesson ${i + 1}</b>${series.map((s) => `<div class="row"><i class="dot" style="background:${s.course.hex}"></i>${esc(s.course.name)}: <b>${pct(s.values[i])}</b></div>`).join('')}`, e.clientX, e.clientY);
     });
     hit.addEventListener('mouseleave', () => { xh.setAttribute('visibility', 'hidden'); dots.innerHTML = ''; hideTip(); });
@@ -605,7 +632,8 @@
     const nl = nextLesson(c);
     const fillColor = s.fill >= 100 ? 'var(--critical)' : course.color;
     return `
-      <div class="card class-card" data-course="${c.courseId}" data-href="#/class/${c.id}" style="border-top-color:${course.color}">
+      <div class="card class-card tilt" data-course="${c.courseId}" data-href="#/class/${c.id}" style="--c:${course.color}">
+        <div class="arch">${khatam('arch-star')}</div>
         ${courseTag(c.courseId)}
         <h3>${esc(c.name)}</h3>
         <div class="meta">
@@ -928,9 +956,9 @@
         ${!self && viewer && viewer.role === 'admin' ? `<button class="btn ghost" data-reset-pass="${s.id}">🔑 Reset password</button>` : ''}
       </div>
       <div class="grid tiles">
-        <div class="card tile"><div class="label">Overall attendance</div><div class="value">${pct(att.rate)}</div><div class="hint">${att.p} present · ${att.l} late · ${att.a} absent</div></div>
-        <div class="card tile"><div class="label">Overall average score</div><div class="value">${fmtScore(sc)}</div><div class="hint">Out of 100</div></div>
-        <div class="card tile"><div class="label">Courses</div><div class="value">${classes.length}</div><div class="hint">${classes.map((c) => esc(courseOf(c.courseId).name)).join(', ') || '—'}</div></div>
+        <div class="card tile tilt"><span class="tile-star">${khatam()}</span><div class="label">Overall attendance</div><div class="value">${pct(att.rate)}</div><div class="hint">${att.p} present · ${att.l} late · ${att.a} absent</div></div>
+        <div class="card tile tilt"><span class="tile-star">${khatam()}</span><div class="label">Overall average score</div><div class="value">${fmtScore(sc)}</div><div class="hint">Out of 100</div></div>
+        <div class="card tile tilt"><span class="tile-star">${khatam()}</span><div class="label">Courses</div><div class="value">${classes.length}</div><div class="hint">${classes.map((c) => esc(courseOf(c.courseId).name)).join(', ') || '—'}</div></div>
       </div>
       ${classBlocks || '<div class="card empty-state">You are not assigned to any group yet. Please contact your coordinator.</div>'}`;
   }
@@ -1273,6 +1301,26 @@
         q2.oninput = () => $$('#enroll-list option').forEach((o) => (o.hidden = !o.textContent.toLowerCase().includes(q2.value.toLowerCase())));
       };
     }
+  }
+
+  // ---- 3D tilt + liquid shine ----
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && window.matchMedia('(hover: hover)').matches) {
+    let cur = null;
+    document.addEventListener('pointermove', (e) => {
+      const el = e.target.closest && e.target.closest('.tilt');
+      if (cur && cur !== el) { cur.style.removeProperty('--rx'); cur.style.removeProperty('--ry'); cur.classList.remove('tilting'); }
+      cur = el;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      const k = el.classList.contains('login-card') ? 5 : 8;
+      el.style.setProperty('--rx', ((0.5 - py) * k).toFixed(2) + 'deg');
+      el.style.setProperty('--ry', ((px - 0.5) * k).toFixed(2) + 'deg');
+      el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+      el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      el.classList.add('tilting');
+    }, { passive: true });
   }
 
   render();
