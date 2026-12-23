@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="uz">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,26 +7,26 @@
 <meta name="description" content="Stryde: a sneaker store landing page UI concept.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#f4f1ec; --surface:#ffffff; --ink:#151515; --muted:#6d6a66; --line:#e3ded6;
     --accent:#ff4d1c; --accent-ink:#fff; --dark:#151515;
     --upper:#ff4d1c; --upper-2:#ff7a52; --blob:#ffd9cc;
-    --radius:22px; --shadow:0 20px 50px -20px rgba(0,0,0,.25);
+    --radius:22px; --display:Rubik,"Arial Black",sans-serif; --shadow:0 20px 50px -20px rgba(0,0,0,.25);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth;overflow-x:hidden}
-  body{font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip;line-height:1.5}
+  body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip;line-height:1.5}
   a{color:inherit;text-decoration:none}
   button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-  h1,h2,.display{font-family:"Archivo Black",Poppins,sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.02}
+  h1,h2,.display{font-family:var(--display);font-weight:800;overflow-wrap:break-word;letter-spacing:-.01em;line-height:1.02}
 
   /* NAV */
   header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px)}
   nav{display:flex;align-items:center;justify-content:space-between;height:76px}
-  .logo{font-family:"Archivo Black";font-size:26px;display:flex;align-items:center;gap:8px}
+  .logo{font-family:var(--display);font-weight:800;font-size:26px;display:flex;align-items:center;gap:8px}
   .logo i{width:30px;height:30px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#fff;font-style:normal;font-size:16px;transform:rotate(-12deg)}
   .links{display:flex;gap:34px;font-weight:500}
   .links a{position:relative;padding:4px 0}
@@ -39,19 +39,22 @@
   .badge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
   .badge.pop{animation:pop .4s}
   @keyframes pop{50%{transform:scale(1.5)}}
+  .lang{display:flex;background:var(--surface);border-radius:30px;padding:4px;gap:2px}
+  .lang button{height:36px;min-width:38px;padding:0 8px;border-radius:20px;font-size:13px;font-weight:700;color:var(--muted);transition:.2s}
+  .lang button.on{background:var(--ink);color:#fff}
   .burger{display:none}
 
   /* HERO */
   .hero{position:relative;padding:30px 0 80px;overflow:hidden}
-  .bigword{position:absolute;inset:auto 0 18% 0;text-align:center;font-family:"Archivo Black";font-size:clamp(120px,22vw,320px);line-height:1;color:transparent;-webkit-text-stroke:2px var(--line);opacity:.7;pointer-events:none;user-select:none;white-space:nowrap}
+  .bigword{position:absolute;inset:auto 0 18% 0;text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(120px,22vw,320px);line-height:1;color:transparent;-webkit-text-stroke:2px var(--line);opacity:.7;pointer-events:none;user-select:none;white-space:nowrap}
   .hero-grid{position:relative;display:grid;grid-template-columns:1fr 1.25fr;gap:30px;align-items:center;min-height:600px}
   .tag{display:inline-flex;gap:8px;align-items:center;background:var(--surface);padding:8px 16px;border-radius:30px;font-size:13px;font-weight:600}
   .tag b{color:var(--accent)}
-  .hero h1{font-size:clamp(44px,6vw,82px);margin:22px 0 18px}
+  .hero h1{font-size:clamp(40px,4.6vw,68px);margin:22px 0 18px}
   .hero h1 span{color:var(--accent);transition:color .4s}
   .hero p.lead{color:var(--muted);max-width:430px;font-size:16px}
   .price-row{display:flex;align-items:baseline;gap:14px;margin:28px 0 20px}
-  .price{font-family:"Archivo Black";font-size:40px}
+  .price{font-family:var(--display);font-weight:800;font-size:40px}
   .old{color:var(--muted);text-decoration:line-through;font-size:18px}
   .off{background:var(--dark);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px}
   .opt-label{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
@@ -90,7 +93,7 @@
 
   /* MARQUEE */
   .marquee{background:var(--dark);color:#fff;padding:22px 0;overflow:hidden;transform:rotate(-1.5deg);margin:0 -20px}
-  .track{display:flex;gap:50px;width:max-content;animation:scroll 25s linear infinite;font-family:"Archivo Black";font-size:28px}
+  .track{display:flex;gap:50px;width:max-content;animation:scroll 25s linear infinite;font-family:var(--display);font-weight:800;font-size:28px}
   .track span{display:flex;align-items:center;gap:50px}
   .track span::after{content:"✦";color:var(--accent)}
   @keyframes scroll{to{transform:translateX(-50%)}}
@@ -129,6 +132,7 @@
   .feat-visual svg{width:95%;transform:rotate(-12deg);position:relative}
   .hot{position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 0 8px rgba(255,255,255,.2);animation:pulse 2s infinite}
   .hot span{position:absolute;left:30px;top:-6px;white-space:nowrap;color:#fff;font-size:13px;font-weight:600;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:12px}
+  .hot.l span{left:auto;right:30px}
   @keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,255,255,.05)}}
   .flist{display:grid;gap:16px;margin:30px 0}
   .fitem{display:flex;gap:18px;background:var(--surface);padding:20px;border-radius:18px}
@@ -136,17 +140,17 @@
   .fitem h4{font-size:16px}
   .fitem p{color:var(--muted);font-size:14px}
   .stats{display:flex;gap:40px;flex-wrap:wrap}
-  .stats b{font-family:"Archivo Black";font-size:36px;display:block}
+  .stats b{font-family:var(--display);font-weight:800;font-size:36px;display:block}
   .stats small{color:var(--muted)}
 
   /* PROMO */
   .promo{background:var(--accent);border-radius:36px;padding:60px;color:#fff;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;position:relative;overflow:hidden}
-  .promo::after{content:"-30%";position:absolute;right:-20px;bottom:-60px;font-family:"Archivo Black";font-size:260px;color:rgba(255,255,255,.12);line-height:1}
+  .promo::after{content:"-30%";position:absolute;right:-20px;bottom:-60px;font-family:var(--display);font-weight:800;font-size:260px;color:rgba(255,255,255,.12);line-height:1}
   .promo h2{font-size:clamp(34px,4.5vw,60px)}
   .promo p{opacity:.9;margin:16px 0 28px;max-width:420px}
   .timer{display:flex;gap:12px;margin-bottom:30px}
   .timer div{background:rgba(0,0,0,.18);border-radius:16px;padding:12px 0;width:74px;text-align:center}
-  .timer b{font-family:"Archivo Black";font-size:28px;display:block;line-height:1.1}
+  .timer b{font-family:var(--display);font-weight:800;font-size:28px;display:block;line-height:1.1}
   .timer small{font-size:11px;text-transform:uppercase;letter-spacing:.1em;opacity:.8}
   .promo .btn{background:#fff;color:var(--ink)}
   .promo svg{width:120%;transform:rotate(-20deg) translateX(-6%);position:relative;z-index:1;filter:drop-shadow(0 30px 30px rgba(0,0,0,.3))}
@@ -192,6 +196,9 @@
     .links.open{display:flex}
     .links a{padding:12px 0}
     .burger{display:grid}
+    .logo{font-size:21px}
+    .lang button{min-width:32px;padding:0 6px}
+    .icons{gap:6px}
     .ic.hide-sm{display:none}
     .thumbs{display:none}
     .chip{transform:scale(.85)}
@@ -261,13 +268,14 @@
   <nav class="wrap">
     <a href="#" class="logo"><i>S</i>STRYDE</a>
     <div class="links" id="links">
-      <a href="#home" class="active">Home</a>
-      <a href="#shop">Shop</a>
-      <a href="#tech">Technology</a>
-      <a href="#sale">Sale</a>
-      <a href="#reviews">Reviews</a>
+      <a href="#home" class="active" data-i18n="nav_home">Home</a>
+      <a href="#shop" data-i18n="nav_shop">Shop</a>
+      <a href="#tech" data-i18n="nav_tech">Technology</a>
+      <a href="#sale" data-i18n="nav_sale">Sale</a>
+      <a href="#reviews" data-i18n="nav_reviews">Reviews</a>
     </div>
     <div class="icons">
+      <div class="lang" id="lang" role="group" aria-label="Language"><button data-l="uz">UZ</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
       <button class="ic hide-sm" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <button class="ic hide-sm" aria-label="Wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg></button>
       <button class="ic" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="badge" id="cart">0</span></button>
@@ -282,45 +290,45 @@
   <div class="bigword">STRYDE</div>
   <div class="wrap hero-grid">
     <div>
-      <span class="tag"><b>NEW</b> Air Pulse Collection 2026</span>
-      <h1>Run beyond<br>your <span id="hl">limits.</span></h1>
-      <p class="lead">Ultra-light knit upper, responsive foam and a grip that never quits. Built for city miles and weekend trails.</p>
+      <span class="tag" data-i18n="tag"><b>NEW</b> Air Pulse Collection 2026</span>
+      <h1 data-i18n="h1">Run beyond<br>your <span id="hl">limits.</span></h1>
+      <p class="lead" data-i18n="lead">Ultra-light knit upper, responsive foam and a grip that never quits. Built for city miles and weekend trails.</p>
       <div class="price-row"><span class="price" id="price">$149</span><span class="old">$199</span><span class="off">-25%</span></div>
-      <div class="opt-label">Color</div>
+      <div class="opt-label" data-i18n="opt_color">Color</div>
       <div class="colors" id="colors"></div>
-      <div class="opt-label">Size (EU)</div>
+      <div class="opt-label" data-i18n="opt_size">Size (EU)</div>
       <div class="sizes" id="sizes"></div>
       <div class="cta">
-        <button class="btn btn-primary" id="heroAdd">Add to cart
+        <button class="btn btn-primary" id="heroAdd"><span data-i18n="btn_add">Add to cart</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        <a class="btn btn-ghost" href="#shop">Explore all</a>
+        <a class="btn btn-ghost" href="#shop" data-i18n="btn_explore">Explore all</a>
       </div>
     </div>
     <div class="stage">
       <div class="blob"></div>
       <svg class="hero-shoe" id="heroShoe" viewBox="0 0 600 300"><use href="#shoe"/></svg>
-      <div class="chip a"><span class="dot">⚡</span><div><strong>-30% weight</strong>vs. previous gen</div></div>
-      <div class="chip b"><span class="dot">★</span><div><strong>4.9 / 5</strong>12k+ reviews</div></div>
+      <div class="chip a"><span class="dot">⚡</span><div><strong data-i18n="chip_a_t">-30% weight</strong><span data-i18n="chip_a">vs. previous gen</span></div></div>
+      <div class="chip b"><span class="dot">★</span><div><strong>4.9 / 5</strong><span data-i18n="chip_b">12k+ reviews</span></div></div>
       <div class="thumbs" id="thumbs"></div>
     </div>
   </div>
 </section>
 
 <div class="marquee"><div class="track">
-  <span>FREE SHIPPING</span><span>30-DAY RETURNS</span><span>NEW DROPS WEEKLY</span><span>MEMBERS GET 10% OFF</span>
-  <span>FREE SHIPPING</span><span>30-DAY RETURNS</span><span>NEW DROPS WEEKLY</span><span>MEMBERS GET 10% OFF</span>
+  <span data-i18n="mq1">FREE SHIPPING</span><span data-i18n="mq2">30-DAY RETURNS</span><span data-i18n="mq3">NEW DROPS WEEKLY</span><span data-i18n="mq4">MEMBERS GET 10% OFF</span>
+  <span data-i18n="mq1">FREE SHIPPING</span><span data-i18n="mq2">30-DAY RETURNS</span><span data-i18n="mq3">NEW DROPS WEEKLY</span><span data-i18n="mq4">MEMBERS GET 10% OFF</span>
 </div></div>
 
 <!-- SHOP -->
 <section id="shop">
   <div class="wrap">
     <div class="head reveal">
-      <div><div class="eyebrow">Popular now</div><h2>Find your<br>perfect pair</h2></div>
+      <div><div class="eyebrow" data-i18n="pop_eye">Popular now</div><h2 data-i18n="pop_h2">Find your<br>perfect pair</h2></div>
       <div class="tabs" id="tabs">
-        <button class="tab on" data-f="all">All</button>
-        <button class="tab" data-f="running">Running</button>
-        <button class="tab" data-f="lifestyle">Lifestyle</button>
-        <button class="tab" data-f="court">Court</button>
+        <button class="tab on" data-f="all" data-i18n="tab_all">All</button>
+        <button class="tab" data-f="running" data-i18n="cat_running">Running</button>
+        <button class="tab" data-f="lifestyle" data-i18n="cat_lifestyle">Lifestyle</button>
+        <button class="tab" data-f="court" data-i18n="cat_court">Court</button>
       </div>
     </div>
     <div class="grid" id="grid"></div>
@@ -332,22 +340,22 @@
   <div class="wrap feat">
     <div class="feat-visual reveal" style="--upper:#ff4d1c;--upper-2:#ff8a5c">
       <svg viewBox="0 0 600 300"><use href="#shoe"/></svg>
-      <div class="hot" style="top:38%;left:58%"><span>Breathable knit</span></div>
-      <div class="hot" style="top:62%;left:24%"><span>Pulse foam</span></div>
-      <div class="hot" style="top:72%;left:70%"><span>Grip-X outsole</span></div>
+      <div class="hot l" style="top:38%;left:58%"><span data-i18n="hot1">Breathable knit</span></div>
+      <div class="hot" style="top:62%;left:24%"><span data-i18n="hot2">Pulse foam</span></div>
+      <div class="hot l" style="top:72%;left:70%"><span data-i18n="hot3">Grip-X outsole</span></div>
     </div>
     <div class="reveal">
-      <div class="eyebrow">Technology</div>
-      <h2>Engineered for<br>every step</h2>
+      <div class="eyebrow" data-i18n="nav_tech">Technology</div>
+      <h2 data-i18n="tech_h2">Engineered for<br>every step</h2>
       <div class="flist">
-        <div class="fitem"><div class="num">🪶</div><div><h4>Featherweight build</h4><p>Only 210g per shoe, so your legs stay fresh for the last mile.</p></div></div>
-        <div class="fitem"><div class="num">🌀</div><div><h4>Pulse foam midsole</h4><p>Returns 85% of your energy with every single stride.</p></div></div>
-        <div class="fitem"><div class="num">♻️</div><div><h4>Recycled materials</h4><p>Upper made from 70% recycled ocean plastic.</p></div></div>
+        <div class="fitem"><div class="num">🪶</div><div><h4 data-i18n="f1_t">Featherweight build</h4><p data-i18n="f1_d">Only 210g per shoe, so your legs stay fresh for the last mile.</p></div></div>
+        <div class="fitem"><div class="num">🌀</div><div><h4 data-i18n="f2_t">Pulse foam midsole</h4><p data-i18n="f2_d">Returns 85% of your energy with every single stride.</p></div></div>
+        <div class="fitem"><div class="num">♻️</div><div><h4 data-i18n="f3_t">Recycled materials</h4><p data-i18n="f3_d">Upper made from 70% recycled ocean plastic.</p></div></div>
       </div>
       <div class="stats">
-        <div><b data-count="250">0</b><small>K+ happy runners</small></div>
-        <div><b data-count="48">0</b><small>Countries shipped</small></div>
-        <div><b data-count="15">0</b><small>Years of craft</small></div>
+        <div><b data-count="250">0</b><small data-i18n="st1">K+ happy runners</small></div>
+        <div><b data-count="48">0</b><small data-i18n="st2">Countries shipped</small></div>
+        <div><b data-count="15">0</b><small data-i18n="st3">Years of craft</small></div>
       </div>
     </div>
   </div>
@@ -358,16 +366,16 @@
   <div class="wrap">
     <div class="promo reveal" style="--upper:#151515;--upper-2:#444">
       <div>
-        <div class="eyebrow" style="color:#fff;opacity:.8">Limited offer</div>
-        <h2>Black Friday<br>drop is live</h2>
-        <p>Up to 30% off the Nightrunner series. Ends soon — once they're gone, they're gone.</p>
+        <div class="eyebrow" style="color:#fff;opacity:.8" data-i18n="promo_eye">Limited offer</div>
+        <h2 data-i18n="promo_h2">Black Friday<br>drop is live</h2>
+        <p data-i18n="promo_p">Up to 30% off the Nightrunner series. Ends soon — once they're gone, they're gone.</p>
         <div class="timer" id="timer">
-          <div><b id="td">00</b><small>Days</small></div>
-          <div><b id="th">00</b><small>Hrs</small></div>
-          <div><b id="tm">00</b><small>Min</small></div>
-          <div><b id="ts">00</b><small>Sec</small></div>
+          <div><b id="td">00</b><small data-i18n="t_d">Days</small></div>
+          <div><b id="th">00</b><small data-i18n="t_h">Hrs</small></div>
+          <div><b id="tm">00</b><small data-i18n="t_m">Min</small></div>
+          <div><b id="ts">00</b><small data-i18n="t_s">Sec</small></div>
         </div>
-        <a class="btn" href="#shop">Shop the sale</a>
+        <a class="btn" href="#shop" data-i18n="promo_btn">Shop the sale</a>
       </div>
       <svg viewBox="0 0 600 300"><use href="#shoe"/></svg>
     </div>
@@ -377,11 +385,11 @@
 <!-- REVIEWS -->
 <section id="reviews" style="padding-top:0">
   <div class="wrap">
-    <div class="head reveal"><div><div class="eyebrow">Reviews</div><h2>Loved by runners</h2></div></div>
+    <div class="head reveal"><div><div class="eyebrow" data-i18n="nav_reviews">Reviews</div><h2 data-i18n="rev_h2">Loved by runners</h2></div></div>
     <div class="reviews">
-      <div class="rev reveal"><div class="stars">★★★★★</div><q>Most comfortable pair I've ever owned. Ran my first half-marathon in them with zero blisters.</q><div class="who"><div class="av" style="background:#ff4d1c">AK</div><div><b>Aziza K.</b><small>Marathon runner</small></div></div></div>
-      <div class="rev reveal"><div class="stars">★★★★★</div><q>Looks amazing with everything. I get asked where they're from every single week.</q><div class="who"><div class="av" style="background:#2d6cdf">JM</div><div><b>Jamie M.</b><small>Designer</small></div></div></div>
-      <div class="rev reveal"><div class="stars">★★★★☆</div><q>Super light and the grip is unreal on wet streets. Shipping took two days. Very happy.</q><div class="who"><div class="av" style="background:#1f9d6b">TR</div><div><b>Timur R.</b><small>Daily commuter</small></div></div></div>
+      <div class="rev reveal"><div class="stars">★★★★★</div><q data-i18n="r1">Most comfortable pair I've ever owned. Ran my first half-marathon in them with zero blisters.</q><div class="who"><div class="av" style="background:#ff4d1c">AK</div><div><b>Aziza K.</b><small data-i18n="role1">Marathon runner</small></div></div></div>
+      <div class="rev reveal"><div class="stars">★★★★★</div><q data-i18n="r2">Looks amazing with everything. I get asked where they're from every single week.</q><div class="who"><div class="av" style="background:#2d6cdf">JM</div><div><b>Jamie M.</b><small data-i18n="role2">Designer</small></div></div></div>
+      <div class="rev reveal"><div class="stars">★★★★☆</div><q data-i18n="r3">Super light and the grip is unreal on wet streets. Shipping took two days. Very happy.</q><div class="who"><div class="av" style="background:#1f9d6b">TR</div><div><b>Timur R.</b><small data-i18n="role3">Daily commuter</small></div></div></div>
     </div>
   </div>
 </section>
@@ -390,10 +398,10 @@
 <section style="padding-top:0">
   <div class="wrap">
     <div class="news reveal">
-      <div class="eyebrow">Join the club</div>
-      <h2>Get 10% off your<br>first order</h2>
-      <p>Early access to drops, member-only deals and running tips. No spam, ever.</p>
-      <form id="news"><input type="email" placeholder="Your email address" required aria-label="Email"><button class="btn btn-primary">Subscribe</button></form>
+      <div class="eyebrow" data-i18n="news_eye">Join the club</div>
+      <h2 data-i18n="news_h2">Get 10% off your<br>first order</h2>
+      <p data-i18n="news_p">Early access to drops, member-only deals and running tips. No spam, ever.</p>
+      <form id="news"><input type="email" placeholder="Your email address" data-i18n-ph="news_ph" required aria-label="Email"><button class="btn btn-primary" data-i18n="news_btn">Subscribe</button></form>
     </div>
   </div>
 </section>
@@ -402,19 +410,34 @@
 <footer>
   <div class="wrap">
     <div class="fgrid">
-      <div><a href="#" class="logo" style="color:var(--ink);font-size:26px;margin-bottom:12px"><i>S</i>STRYDE</a><p style="color:var(--muted);font-size:14px;max-width:260px">Performance sneakers designed for people who never stop moving.</p></div>
-      <div><h5>Shop</h5><a href="#shop">Men</a><a href="#shop">Women</a><a href="#shop">Kids</a><a href="#sale">Sale</a></div>
-      <div><h5>Help</h5><a href="#">Shipping</a><a href="#">Returns</a><a href="#">Size guide</a><a href="#">Contact</a></div>
-      <div><h5>Follow</h5><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">YouTube</a><a href="#">Telegram</a></div>
+      <div><a href="#" class="logo" style="color:var(--ink);font-size:26px;margin-bottom:12px"><i>S</i>STRYDE</a><p style="color:var(--muted);font-size:14px;max-width:260px" data-i18n="foot_p">Performance sneakers designed for people who never stop moving.</p></div>
+      <div><h5 data-i18n="nav_shop">Shop</h5><a href="#shop" data-i18n="f_men">Men</a><a href="#shop" data-i18n="f_women">Women</a><a href="#shop" data-i18n="f_kids">Kids</a><a href="#sale" data-i18n="nav_sale">Sale</a></div>
+      <div><h5 data-i18n="f_help">Help</h5><a href="#" data-i18n="f_ship">Shipping</a><a href="#" data-i18n="f_ret">Returns</a><a href="#" data-i18n="f_size">Size guide</a><a href="#" data-i18n="f_contact">Contact</a></div>
+      <div><h5 data-i18n="f_follow">Follow</h5><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">YouTube</a><a href="#">Telegram</a></div>
     </div>
-    <div class="copy"><span>© 2026 Stryde. UI concept by Dono Rahimova.</span><span>Privacy · Terms</span></div>
+    <div class="copy"><span data-i18n="copy">© 2026 Stryde. UI concept by Dono Rahimova.</span><span data-i18n="legal">Privacy · Terms</span></div>
   </div>
 </footer>
 
-<div class="toast" id="toast">✓ <span id="toastMsg">Added to cart</span></div>
+<div class="toast" id="toast">✓ <span id="toastMsg" data-i18n="toast_def">Added to cart</span></div>
 
 <script>
 const $ = s => document.querySelector(s);
+const I18N={"en": {"nav_home": "Home", "nav_shop": "Shop", "nav_tech": "Technology", "nav_sale": "Sale", "nav_reviews": "Reviews", "tag": "<b>NEW</b> Air Pulse Collection 2026", "h1": "Run beyond<br>your <span id=\"hl\">limits.</span>", "lead": "Ultra-light knit upper, responsive foam and a grip that never quits. Built for city miles and weekend trails.", "opt_color": "Color", "opt_size": "Size (EU)", "btn_add": "Add to cart", "btn_explore": "Explore all", "chip_a_t": "-30% weight", "chip_a": "vs. previous gen", "chip_b": "12k+ reviews", "mq1": "FREE SHIPPING", "mq2": "30-DAY RETURNS", "mq3": "NEW DROPS WEEKLY", "mq4": "MEMBERS GET 10% OFF", "pop_eye": "Popular now", "pop_h2": "Find your<br>perfect pair", "tab_all": "All", "cat_running": "Running", "cat_lifestyle": "Lifestyle", "cat_court": "Court", "hot1": "Breathable knit", "hot2": "Pulse foam", "hot3": "Grip-X outsole", "tech_h2": "Engineered for<br>every step", "f1_t": "Featherweight build", "f1_d": "Only 210g per shoe, so your legs stay fresh for the last mile.", "f2_t": "Pulse foam midsole", "f2_d": "Returns 85% of your energy with every single stride.", "f3_t": "Recycled materials", "f3_d": "Upper made from 70% recycled ocean plastic.", "st1": "K+ happy runners", "st2": "Countries shipped", "st3": "Years of craft", "promo_eye": "Limited offer", "promo_h2": "Black Friday<br>drop is live", "promo_p": "Up to 30% off the Nightrunner series. Ends soon — once they're gone, they're gone.", "t_d": "Days", "t_h": "Hrs", "t_m": "Min", "t_s": "Sec", "promo_btn": "Shop the sale", "rev_h2": "Loved by runners", "r1": "Most comfortable pair I've ever owned. Ran my first half-marathon in them with zero blisters.", "r2": "Looks amazing with everything. I get asked where they're from every single week.", "r3": "Super light and the grip is unreal on wet streets. Shipping took two days. Very happy.", "role1": "Marathon runner", "role2": "Designer", "role3": "Daily commuter", "news_eye": "Join the club", "news_h2": "Get 10% off your<br>first order", "news_p": "Early access to drops, member-only deals and running tips. No spam, ever.", "news_btn": "Subscribe", "foot_p": "Performance sneakers designed for people who never stop moving.", "f_men": "Men", "f_women": "Women", "f_kids": "Kids", "f_help": "Help", "f_ship": "Shipping", "f_ret": "Returns", "f_size": "Size guide", "f_contact": "Contact", "f_follow": "Follow", "copy": "© 2026 Stryde. UI concept by Dono Rahimova.", "legal": "Privacy · Terms", "toast_def": "Added to cart", "title": "Stryde — Sneakers Store", "toast_size": "Please choose a size first", "toast_added": "{n} added to cart", "toast_news": "Welcome to the club! Check your inbox 🎉", "news_ph": "Your email address", "lbl_new": "New", "lbl_hot": "Hot"}, "uz": {"nav_home": "Bosh sahifa", "nav_shop": "Do'kon", "nav_tech": "Texnologiya", "nav_sale": "Chegirma", "nav_reviews": "Sharhlar", "tag": "<b>YANGI</b> Air Pulse kolleksiyasi 2026", "h1": "Har qadam —<br><span id=\"hl\">yangi rekord.</span>", "lead": "Juda yengil to'qima ustki qism, sakrovchan ko'pik taglik va hech qachon sirpanmaydigan tutish. Shahar ko'chalari va dam olish kunlaridagi so'qmoqlar uchun.", "opt_color": "Rang", "opt_size": "O'lcham (EU)", "btn_add": "Savatga qo'shish", "btn_explore": "Hammasini ko'rish", "chip_a_t": "-30% vazn", "chip_a": "oldingi modelga nisbatan", "chip_b": "12 mingdan ortiq sharh", "mq1": "BEPUL YETKAZIB BERISH", "mq2": "30 KUNDA QAYTARISH", "mq3": "HAR HAFTA YANGILIKLAR", "mq4": "A'ZOLARGA 10% CHEGIRMA", "pop_eye": "Hozir ommabop", "pop_h2": "O'zingizga mos<br>juftlikni toping", "tab_all": "Barchasi", "cat_running": "Yugurish", "cat_lifestyle": "Kundalik", "cat_court": "Basketbol", "hot1": "Havo o'tkazuvchi to'qima", "hot2": "Pulse ko'pik", "hot3": "Grip-X taglik", "tech_h2": "Har bir qadam<br>uchun yaratilgan", "f1_t": "Pat kabi yengil", "f1_d": "Bir poyabzal atigi 210 g — oxirgi kilometrgacha oyoqlaringiz charchamaydi.", "f2_t": "Pulse ko'pikli o'rta taglik", "f2_d": "Har bir qadamda energiyangizning 85% ini qaytaradi.", "f3_t": "Qayta ishlangan materiallar", "f3_d": "Ustki qismi 70% qayta ishlangan okean plastigidan.", "st1": "ming+ mamnun yuguruvchi", "st2": "ta davlatga yetkazamiz", "st3": "yillik tajriba", "promo_eye": "Cheklangan taklif", "promo_h2": "Black Friday<br>boshlandi", "promo_p": "Nightrunner seriyasiga 30% gacha chegirma. Tez orada tugaydi — sotilib ketsa, boshqa bo'lmaydi.", "t_d": "Kun", "t_h": "Soat", "t_m": "Daqiqa", "t_s": "Soniya", "promo_btn": "Chegirmadan xarid qilish", "rev_h2": "Yuguruvchilar sevimlisi", "r1": "Men kiygan eng qulay juftlik. Birinchi yarim marafonimni shularda yugurdim — birorta ham qadoq chiqmadi.", "r2": "Hamma narsaga mos tushadi. Har hafta qayerdan olganimni so'rashadi.", "r3": "Juda yengil, ho'l ko'chalarda tutishi zo'r. Yetkazib berish ikki kun oldi. Juda mamnunman.", "role1": "Marafonchi", "role2": "Dizayner", "role3": "Har kuni piyoda yuradi", "news_eye": "Klubga qo'shiling", "news_h2": "Birinchi buyurtmaga<br>10% chegirma", "news_p": "Yangiliklarga birinchi bo'lib kirish, faqat a'zolar uchun chegirmalar va yugurish bo'yicha maslahatlar. Spam yo'q.", "news_btn": "Obuna bo'lish", "foot_p": "Hech qachon to'xtamaydiganlar uchun yaratilgan sport krossovkalari.", "f_men": "Erkaklar", "f_women": "Ayollar", "f_kids": "Bolalar", "f_help": "Yordam", "f_ship": "Yetkazib berish", "f_ret": "Qaytarish", "f_size": "O'lchamlar jadvali", "f_contact": "Aloqa", "f_follow": "Kuzating", "copy": "© 2026 Stryde. UI konsepsiya: Dono Rahimova.", "legal": "Maxfiylik · Shartlar", "toast_def": "Savatga qo'shildi", "title": "Stryde — Krossovkalar do'koni", "toast_size": "Avval o'lchamni tanlang", "toast_added": "{n} savatga qo'shildi", "toast_news": "Klubga xush kelibsiz! Pochtangizni tekshiring 🎉", "news_ph": "Email manzilingiz", "lbl_new": "Yangi", "lbl_hot": "Top"}, "ru": {"nav_home": "Главная", "nav_shop": "Магазин", "nav_tech": "Технологии", "nav_sale": "Скидки", "nav_reviews": "Отзывы", "tag": "<b>НОВИНКА</b> Коллекция Air Pulse 2026", "h1": "Каждый шаг —<br><span id=\"hl\">новый рекорд.</span>", "lead": "Сверхлёгкий вязаный верх, упругая пена и сцепление, которое не подведёт. Для городских километров и тропинок выходного дня.", "opt_color": "Цвет", "opt_size": "Размер (EU)", "btn_add": "В корзину", "btn_explore": "Смотреть все", "chip_a_t": "-30% веса", "chip_a": "чем у прошлой модели", "chip_b": "12 тыс.+ отзывов", "mq1": "БЕСПЛАТНАЯ ДОСТАВКА", "mq2": "ВОЗВРАТ 30 ДНЕЙ", "mq3": "НОВИНКИ КАЖДУЮ НЕДЕЛЮ", "mq4": "УЧАСТНИКАМ СКИДКА 10%", "pop_eye": "Сейчас в тренде", "pop_h2": "Найди свою<br>идеальную пару", "tab_all": "Все", "cat_running": "Бег", "cat_lifestyle": "Повседневные", "cat_court": "Баскетбол", "hot1": "Дышащий трикотаж", "hot2": "Пена Pulse", "hot3": "Подошва Grip-X", "tech_h2": "Создано для<br>каждого шага", "f1_t": "Лёгкие как перо", "f1_d": "Всего 210 г на кроссовок — ноги свежие до последнего километра.", "f2_t": "Средняя подошва из пены Pulse", "f2_d": "Возвращает 85% энергии с каждым шагом.", "f3_t": "Переработанные материалы", "f3_d": "Верх на 70% из переработанного океанского пластика.", "st1": "тыс.+ довольных бегунов", "st2": "стран доставки", "st3": "лет мастерства", "promo_eye": "Ограниченное предложение", "promo_h2": "Black Friday<br>уже здесь", "promo_p": "Скидки до 30% на серию Nightrunner. Скоро закончится — когда раскупят, больше не будет.", "t_d": "Дни", "t_h": "Часы", "t_m": "Мин", "t_s": "Сек", "promo_btn": "За покупками", "rev_h2": "Любимые бегунами", "r1": "Самая удобная пара из всех, что у меня были. Мой первый полумарафон — в них, и ни одной мозоли.", "r2": "Смотрятся отлично с чем угодно. Каждую неделю меня спрашивают, откуда они.", "r3": "Очень лёгкие, а сцепление на мокром асфальте просто нереальное. Доставка заняла два дня. Всё супер.", "role1": "Марафонский бег", "role2": "Дизайнер", "role3": "Каждый день пешком", "news_eye": "Вступай в клуб", "news_h2": "Скидка 10%<br>на первый заказ", "news_p": "Ранний доступ к новинкам, скидки для участников и советы по бегу. Никакого спама.", "news_btn": "Подписаться", "foot_p": "Спортивные кроссовки для тех, кто всегда в движении.", "f_men": "Мужчинам", "f_women": "Женщинам", "f_kids": "Детям", "f_help": "Помощь", "f_ship": "Доставка", "f_ret": "Возврат", "f_size": "Таблица размеров", "f_contact": "Контакты", "f_follow": "Мы в соцсетях", "copy": "© 2026 Stryde. UI-концепт: Доно Рахимова.", "legal": "Конфиденциальность · Условия", "toast_def": "Добавлено в корзину", "title": "Stryde — Магазин кроссовок", "toast_size": "Сначала выберите размер", "toast_added": "{n} — в корзине", "toast_news": "Добро пожаловать в клуб! Проверьте почту 🎉", "news_ph": "Ваш email", "lbl_new": "Новинка", "lbl_hot": "Хит"}};
+let lang='uz';
+try{const saved=localStorage.getItem('stryde-lang');if(I18N[saved])lang=saved}catch(e){}
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+function applyLang(l){
+  if(!I18N[l]) return; lang=l;
+  document.documentElement.lang=l;
+  document.title=t('title');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.innerHTML=t(el.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  try{localStorage.setItem('stryde-lang',l)}catch(e){}
+}
+document.getElementById('lang').onclick=e=>{const b=e.target.closest('button');if(b)applyLang(b.dataset.l)};
+
 const heroColors = [
   {name:'Blaze',  u:'#ff4d1c', u2:'#ff8a5c', blob:'#ffd9cc', price:149},
   {name:'Ocean',  u:'#2d6cdf', u2:'#6fa0ff', blob:'#d6e4ff', price:159},
@@ -465,28 +488,28 @@ function addToCart(msg){
 let tt;
 function toast(msg){$('#toastMsg').textContent=msg;$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),2200)}
 $('#heroAdd').onclick=()=>{
-  if(!size){toast('Please choose a size first');return}
-  addToCart(`Air Pulse · EU ${size} added to cart`);
+  if(!size){toast(t('toast_size'));return}
+  addToCart(t('toast_added').replace('{n}',`Air Pulse · EU ${size}`));
 };
 
 // products
 const products=[
-  {n:'Air Pulse Runner',c:'running',cat:'Running',p:149,u:'#ff4d1c',u2:'#ff8a5c',bg:'#ffe6dc',l:'New',r:5},
+  {n:'Air Pulse Runner',c:'running',cat:'Running',p:149,u:'#ff4d1c',u2:'#ff8a5c',bg:'#ffe6dc',l:'New',k:'lbl_new',r:5},
   {n:'Cloud Street Low',c:'lifestyle',cat:'Lifestyle',p:119,u:'#2d6cdf',u2:'#6fa0ff',bg:'#e1ebff',r:4},
-  {n:'Court Legend',c:'court',cat:'Court',p:139,u:'#1d1d1d',u2:'#555',bg:'#ebe7e1',l:'Hot',r:5},
+  {n:'Court Legend',c:'court',cat:'Court',p:139,u:'#1d1d1d',u2:'#555',bg:'#ebe7e1',l:'Hot',k:'lbl_hot',r:5},
   {n:'Trail Hunter GTX',c:'running',cat:'Running',p:179,u:'#1f9d6b',u2:'#5fd3a2',bg:'#dcf4e9',r:4},
   {n:'Nova Flex',c:'lifestyle',cat:'Lifestyle',p:99,u:'#e8b400',u2:'#ffd84d',bg:'#fff3cc',l:'-20%',r:4},
   {n:'Velocity Pro',c:'running',cat:'Running',p:189,u:'#7b4bdb',u2:'#ad8bff',bg:'#ece4ff',r:5},
   {n:'Slam Dunk Mid',c:'court',cat:'Court',p:159,u:'#d6264b',u2:'#ff6b88',bg:'#ffe0e6',r:5},
-  {n:'Daily Breeze',c:'lifestyle',cat:'Lifestyle',p:89,u:'#00a3b4',u2:'#4fd8e6',bg:'#d7f5f8',l:'New',r:4},
+  {n:'Daily Breeze',c:'lifestyle',cat:'Lifestyle',p:89,u:'#00a3b4',u2:'#4fd8e6',bg:'#d7f5f8',l:'New',k:'lbl_new',r:4},
 ];
 products.forEach(pr=>{
   const d=document.createElement('article'); d.className='card reveal'; d.dataset.c=pr.c; d.style.setProperty('--c-bg',pr.bg);
-  d.innerHTML=`${pr.l?`<span class="label">${pr.l}</span>`:''}<button class="fav" aria-label="Favorite">♡</button>
+  d.innerHTML=`${pr.l?`<span class="label"${pr.k?` data-i18n="${pr.k}"`:''}>${pr.k?t(pr.k):pr.l}</span>`:''}<button class="fav" aria-label="Favorite">♡</button>
     <div class="pic">${shoeSvg(pr.u,pr.u2)}</div>
-    <h3>${pr.n}</h3><div class="cat">${pr.cat} · <span class="stars">${'★'.repeat(pr.r)}${'☆'.repeat(5-pr.r)}</span></div>
+    <h3>${pr.n}</h3><div class="cat"><span data-i18n="cat_${pr.c}">${t('cat_'+pr.c)}</span> · <span class="stars">${'★'.repeat(pr.r)}${'☆'.repeat(5-pr.r)}</span></div>
     <div class="row"><span class="p">$${pr.p}</span><button class="add" aria-label="Add to cart">+</button></div>`;
-  d.querySelector('.add').onclick=()=>addToCart(pr.n+' added to cart');
+  d.querySelector('.add').onclick=()=>addToCart(t('toast_added').replace('{n}',pr.n));
   const f=d.querySelector('.fav'); f.onclick=()=>{f.classList.toggle('on');f.textContent=f.classList.contains('on')?'♥':'♡'};
   $('#grid').appendChild(d);
 });
@@ -520,7 +543,8 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 $('#burger').onclick=()=>$('#links').classList.toggle('open');
 document.querySelectorAll('.links a').forEach(a=>a.onclick=()=>{
   document.querySelectorAll('.links a').forEach(x=>x.classList.remove('active'));a.classList.add('active');$('#links').classList.remove('open')});
-$('#news').onsubmit=e=>{e.preventDefault();e.target.reset();toast('Welcome to the club! Check your inbox 🎉')};
+$('#news').onsubmit=e=>{e.preventDefault();e.target.reset();toast(t('toast_news'))};
+applyLang(lang);
 </script>
 </body>
 </html>
