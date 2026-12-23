@@ -1,4 +1,4 @@
-# Work Here For After Academy
+# Work for Here and Hereafter
 
 Online Islamic academy management system. Courses: **Arabic Language**, **Islamic Stories & Quran**, **Tajweed**.
 

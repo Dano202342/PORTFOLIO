@@ -1,5 +1,5 @@
 /* =====================================================================
-   Work Here For After Academy — online academy management system
+   Work for Here and Hereafter — online academy management system
    Roles: admin, coordinator, teacher, student
    Data is stored in the browser's localStorage (demo).
    ===================================================================== */
@@ -385,7 +385,7 @@
     return `
       <div class="shell">
         <aside class="sidebar">
-          <div class="brand"><div class="brand-logo">${khatam()}<b>W</b></div><div><b>Work Here For After Academy</b><small>Online academy</small></div></div>
+          <div class="brand"><div class="brand-logo">${khatam()}<b>W</b></div><div><b>Work for Here and Hereafter</b><small>Online academy</small></div></div>
           <nav class="nav">${items.map(([k, ico, label]) => `<a href="#/${k}" class="${activeKey === k ? 'active' : ''}"><span class="ico">${ico}</span>${label}</a>`).join('')}</nav>
           <div class="me"><div><span class="role">${ROLE_LABEL[u.role]}</span><b>${esc(u.name)}</b></div><button data-logout>Log out</button></div>
         </aside>
@@ -404,7 +404,7 @@
           ${rosette()}
           <div class="hero-copy">
             <div class="arabic">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
-            <h1>Work Here For After Academy</h1>
+            <h1>Work for Here and Hereafter</h1>
             <p>An online Islamic academy: live classrooms for groups of 50–60 students, attendance, grades and a full control dashboard.</p>
             <div class="course-pills">${COURSES.map((c) => `<span>${esc(c.name)}</span>`).join('')}</div>
           </div>
